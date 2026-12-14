@@ -2,9 +2,23 @@ import { FormEvent, useEffect, useRef, useState } from 'react';
 import type { Allocation, Board as BoardData, DestColor, Item, Kind, Person } from '../lib/api';
 import type { BoardActions } from '../lib/hooks';
 import { centsToInput, formatBRL, parseBRL } from '../lib/money';
+import { prefersReducedMotion, useAnimatedNumber } from '../lib/useAnimatedNumber';
 
 const R = (c: number) => formatBRL(c);
 const N = (c: number) => formatBRL(c, { symbol: false });
+/** Valor em R$ que "conta" suavemente até o novo número. */
+function Money({ cents, symbol = true }: { cents: number; symbol?: boolean }) {
+  const v = useAnimatedNumber(cents);
+  return <>{formatBRL(v, { symbol })}</>;
+}
+
+/** Espera a animação de saída antes de remover (ou remove na hora com movimento reduzido). */
+const LEAVE_MS = 200;
+function afterLeave(fn: () => void) {
+  if (prefersReducedMotion()) fn();
+  else setTimeout(fn, LEAVE_MS);
+}
+
 const colorClass: Record<DestColor, 'p' | 'b' | 'k'> = { pink: 'p', blue: 'b', ink: 'k' };
 
 interface BoardProps {
@@ -21,9 +35,9 @@ export function Board({ data, editing, isMonth, actions }: BoardProps) {
   return (
     <>
       <div className="summary">
-        <div className="big in"><p>Entra</p><strong>{R(totals.entra)}</strong></div>
-        <div className="big out"><p>Sai</p><strong>{R(totals.sai)}</strong></div>
-        <div className="big left"><p>Sobra</p><strong>{R(totals.sobra)}</strong></div>
+        <div className="big in"><p>Entra</p><strong><Money cents={totals.entra} /></strong></div>
+        <div className="big out"><p>Sai</p><strong><Money cents={totals.sai} /></strong></div>
+        <div className="big left"><p>Sobra</p><strong><Money cents={totals.sobra} /></strong></div>
       </div>
 
       <section>
@@ -43,7 +57,7 @@ export function Board({ data, editing, isMonth, actions }: BoardProps) {
             />
           ))}
         </div>
-        <p className="total-line in">Juntos entram <b>{R(totals.entra)}</b></p>
+        <p className="total-line in">Juntos entram <b><Money cents={totals.entra} /></b></p>
       </section>
 
       <section>
@@ -65,14 +79,14 @@ export function Board({ data, editing, isMonth, actions }: BoardProps) {
             />
           ))}
         </div>
-        <p className="total-line out">Juntos saem <b>{R(totals.sai)}</b></p>
+        <p className="total-line out">Juntos saem <b><Money cents={totals.sai} /></b></p>
         {isMonth && totals.sai > 0 && (
           <p className="conta">
             {totals.faltaPagar === 0 ? (
               <>Tudo pago este mês. 🎉</>
             ) : (
               <>
-                Falta pagar <b>{R(totals.faltaPagar)}</b> · Já pago {R(totals.jaPago)}
+                Falta pagar <b><Money cents={totals.faltaPagar} /></b> · Já pago <Money cents={totals.jaPago} />
               </>
             )}
           </p>
@@ -108,7 +122,7 @@ function PersonCard(props: {
     <div className={`card ${person.color}${editing ? ' editing' : ''}`}>
       <header>
         <h3>{person.name}</h3>
-        <span className="tot">{R(total)}</span>
+        <span className="tot"><Money cents={total} /></span>
       </header>
       <ul className="rows">
         {items.length === 0 && !editing && (
@@ -134,6 +148,7 @@ function ItemRow({ item, editing, showPaid, actions }: { item: Item; editing: bo
   // "pago" muda na hora, sem esperar a resposta do servidor
   const [paid, setPaid] = useState(item.paid);
   useEffect(() => setPaid(item.paid), [item.paid]);
+  const [leaving, setLeaving] = useState(false);
   useEffect(() => {
     if (!editing) { setOpen(false); setConfirmDel(false); }
   }, [editing]);
@@ -159,8 +174,11 @@ function ItemRow({ item, editing, showPaid, actions }: { item: Item; editing: bo
 
   return (
     <li
-      className={`${paid && showPaid ? 'paid' : ''}${editing ? ' clickable' : ''}`}
-      onClick={editing ? () => setOpen(true) : undefined}
+      className={`${paid && showPaid ? 'paid' : ''}${editing ? ' clickable' : ''}${leaving ? ' leaving' : ''}`}
+      onClick={editing && !leaving ? () => setOpen(true) : undefined}
+      tabIndex={editing ? 0 : undefined}
+      onKeyDown={editing ? (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); setOpen(true); } } : undefined}
+      aria-label={editing ? `${label}, ${formatBRL(item.amountCents)}. Enter para editar` : undefined}
     >
       <span className="label">
         {showPaid && (
@@ -187,8 +205,10 @@ function ItemRow({ item, editing, showPaid, actions }: { item: Item; editing: bo
             aria-label={`Remover ${label}`}
             onClick={(e) => {
               e.stopPropagation();
-              if (confirmDel) actions.deleteItem(item.id);
-              else {
+              if (confirmDel) {
+                setLeaving(true);
+                afterLeave(() => actions.deleteItem(item.id));
+              } else {
                 setConfirmDel(true);
                 setTimeout(() => setConfirmDel(false), 3000);
               }
@@ -206,7 +226,7 @@ function AddItemRow({ showRepeat, onAdd }: { showRepeat: boolean; onAdd: (v: { d
   const [open, setOpen] = useState(false);
   if (!open) {
     return (
-      <li className="add" role="button" tabIndex={0} onClick={() => setOpen(true)} onKeyDown={(e) => e.key === 'Enter' && setOpen(true)}>
+      <li className="add" role="button" tabIndex={0} onClick={() => setOpen(true)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(true); } }}>
         <span>+ adicionar</span>
       </li>
     );
@@ -302,15 +322,15 @@ function ItemForm(props: {
 /* ---------------- Para onde vai a sobra ---------------- */
 
 function SplitBar({ allocations, investir }: { allocations: Allocation[]; investir: number }) {
-  const parts = allocations.filter((a) => a.amountCents > 0).map((a) => ({ key: a.id, cls: colorClass[a.color], value: a.amountCents }));
-  if (investir > 0) parts.push({ key: 'investir', cls: 'k', value: investir });
+  const parts = allocations.map((a) => ({ key: a.id, cls: colorClass[a.color], value: Math.max(0, a.amountCents) }));
+  parts.push({ key: 'investir', cls: 'k', value: Math.max(0, investir) });
   const aria =
     'Divisão da sobra: ' +
     [...allocations.map((a) => `${a.label} ${R(a.amountCents)}`), `investir ${R(investir)}`].join(', ');
   return (
     <div className="split" role="img" aria-label={aria}>
       {parts.map((p) => (
-        <div key={p.key} className={p.cls} style={{ flexGrow: p.value }} />
+        <div key={p.key} className={`${p.cls}${p.value === 0 ? ' empty' : ''}`} style={{ flexGrow: p.value }} />
       ))}
     </div>
   );
@@ -343,7 +363,7 @@ function Destinations({ allocations, totals, editing, actions }: { allocations: 
       )}
       <div className={`item k${negative ? ' negative' : ''}`}>
         <p>Para investir</p>
-        <strong>{R(totals.investir)}</strong>
+        <strong><Money cents={totals.investir} /></strong>
         <small>{negative ? `A divisão passou da sobra em ${R(-totals.investir)}` : conta}</small>
       </div>
     </div>
@@ -353,6 +373,7 @@ function Destinations({ allocations, totals, editing, actions }: { allocations: 
 function DestinationItem({ a, editing, actions }: { a: Allocation; editing: boolean; actions: BoardActions }) {
   const [open, setOpen] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   useEffect(() => { if (!editing) { setOpen(false); setConfirmDel(false); } }, [editing]);
 
   if (editing && open) {
@@ -370,8 +391,12 @@ function DestinationItem({ a, editing, actions }: { a: Allocation; editing: bool
   }
   return (
     <div
-      className={`item ${colorClass[a.color]}${editing ? ' clickable' : ''}`}
-      onClick={editing ? () => setOpen(true) : undefined}
+      className={`item ${colorClass[a.color]}${editing ? ' clickable' : ''}${leaving ? ' leaving' : ''}`}
+      onClick={editing && !leaving ? () => setOpen(true) : undefined}
+      tabIndex={editing ? 0 : undefined}
+      role={editing ? 'button' : undefined}
+      aria-label={editing ? `${a.label}, ${formatBRL(a.amountCents)}. Enter para editar` : undefined}
+      onKeyDown={editing ? (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); setOpen(true); } } : undefined}
     >
       <div className="row">
         <p>{a.label}</p>
@@ -382,8 +407,10 @@ function DestinationItem({ a, editing, actions }: { a: Allocation; editing: bool
             aria-label={`Remover ${a.label}`}
             onClick={(e) => {
               e.stopPropagation();
-              if (confirmDel) actions.deleteAllocation(a.id);
-              else {
+              if (confirmDel) {
+                setLeaving(true);
+                afterLeave(() => actions.deleteAllocation(a.id));
+              } else {
                 setConfirmDel(true);
                 setTimeout(() => setConfirmDel(false), 3000);
               }
@@ -393,7 +420,7 @@ function DestinationItem({ a, editing, actions }: { a: Allocation; editing: bool
           </button>
         )}
       </div>
-      <strong>{R(a.amountCents)}</strong>
+      <strong><Money cents={a.amountCents} /></strong>
       {editing && <small>Toque para editar</small>}
     </div>
   );

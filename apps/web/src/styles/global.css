@@ -218,3 +218,124 @@ button, input, select { font: inherit; color: inherit; }
 .form { display: grid; gap: 14px; }
 .form label { display: grid; gap: 6px; font-weight: 600; }
 .form .hint { font-size: 15px; color: var(--muted); font-weight: 400; margin: 0; }
+
+/* ===== Barra inferior fixa ===== */
+
+:root {
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --bar-h: 76px;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.topbar .eyebrow { font-weight: 800; font-size: 20px; letter-spacing: -0.01em; }
+
+main.has-bottombar { padding-bottom: calc(72px + var(--bar-h) + env(safe-area-inset-bottom, 0px)); }
+
+.bottombar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  background: var(--white);
+  border-top: 3px solid var(--ink);
+  box-shadow: 0 -4px 0 rgba(10, 10, 10, .06);
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  animation: bar-in .45s var(--ease) backwards;
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease);
+}
+.bottombar-inner { max-width: 960px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bottombar .month-nav { gap: 8px; min-width: 0; }
+.bottombar .square { width: 48px; height: 48px; }
+.bottombar .name { min-width: 0; font-size: 18px; }
+.bottombar .name .long { display: none; }
+.bottombar .pill { min-height: 48px; }
+
+.edit-toggle { min-width: 132px; font-size: 18px; font-weight: 800; }
+.edit-toggle .edit-icon { display: inline-block; transition: transform .3s var(--ease); }
+.edit-toggle.on .edit-icon { transform: rotate(360deg); }
+.bottombar.is-editing { box-shadow: 0 -4px 0 var(--blue); }
+
+/* Some quando o teclado do celular está aberto, para não cobrir o campo */
+@media (max-width: 719px) {
+  body:has(input:not([type=checkbox]):not([type=radio]):focus, textarea:focus, select:focus) .bottombar { transform: translateY(110%); }
+}
+
+/* Computador: barra "flutuante" igual aos cartões */
+@media (min-width: 720px) {
+  .bottombar {
+    left: 50%; right: auto; bottom: 16px;
+    width: min(920px, calc(100% - 40px));
+    transform: translateX(-50%);
+    border: 3px solid var(--ink); border-radius: 16px;
+    box-shadow: 6px 6px 0 var(--ink);
+    padding: 10px 14px;
+    animation-name: bar-in-desktop;
+  }
+  .bottombar.is-editing { box-shadow: 6px 6px 0 var(--blue); }
+  .bottombar .name { font-size: 20px; }
+  .bottombar .name .short { display: none; }
+  .bottombar .name .long { display: inline; }
+}
+
+/* ===== Movimento ===== */
+
+@keyframes bar-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes bar-in-desktop { from { transform: translate(-50%, 140%); } to { transform: translate(-50%, 0); } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes check-pop { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
+@keyframes slide-down { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes row-out {
+  from { opacity: 1; max-height: 80px; }
+  to { opacity: 0; max-height: 0; padding-top: 0; padding-bottom: 0; border-bottom-width: 0; transform: translateX(16px); }
+}
+@keyframes item-out { to { opacity: 0; transform: scale(.94); } }
+
+/* Troca de mês: o conteúdo entra suave */
+.board-fade { animation: fade-up .35s var(--ease) backwards; }
+
+/* Linhas novas entram; removidas encolhem antes de sumir */
+.rows li { animation: fade-in .25s var(--ease) backwards; transition: background-color .2s var(--ease), color .2s var(--ease); }
+.rows li.leaving { animation: row-out .2s var(--ease) forwards; overflow: hidden; pointer-events: none; }
+.rows li .label > span, .rows li b { transition: color .25s var(--ease), text-decoration-color .25s var(--ease); }
+.rows li .x, .rows li.add { animation: pop-in .22s var(--ease) backwards; }
+.edit-row, .dest form.item { animation: pop-in .22s var(--ease) backwards; }
+
+.dest .item { animation: fade-up .3s var(--ease) backwards; transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+.dest .item.leaving { animation: item-out .2s var(--ease) forwards; pointer-events: none; }
+.dest .item.clickable:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--ink); }
+
+/* Barra da sobra desliza quando os valores mudam */
+.split div { flex-basis: 0; transition: flex-grow .45s var(--ease); }
+.split div.empty { border-left-width: 0; }
+
+/* Checkbox "pago" com um pequeno pulo */
+.check { transition: background-color .2s var(--ease), transform .15s var(--ease); }
+.check:checked { animation: check-pop .3s var(--ease); }
+.check:hover { transform: scale(1.06); }
+
+/* Botões: cor e "afundar" suaves */
+.pill, .square, .small-btn, .x, .dot {
+  transition: transform .12s var(--ease), box-shadow .12s var(--ease), background-color .2s var(--ease), color .2s var(--ease);
+}
+.pill:hover:not(:disabled), .square:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+.pill:active:not(:disabled), .square:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: none; }
+.small-btn:active, .x:active, .dot:active { transform: scale(.94); }
+
+.banner { animation: slide-down .3s var(--ease) backwards; }
+.field { transition: border-color .2s var(--ease), background-color .2s var(--ease), box-shadow .2s var(--ease); }
+.field:focus { background: var(--white); box-shadow: 3px 3px 0 var(--ink); outline: none; }
+.field:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.rows li[tabindex]:focus-visible, .dest .item[tabindex]:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
+
+/* Quem prefere menos movimento: tudo instantâneo */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
