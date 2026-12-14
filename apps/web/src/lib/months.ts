@@ -41,3 +41,10 @@ export function relativeTime(iso: string, now = Date.now()): string {
   if (abs < 86400) return rtf.format(Math.round(diffSec / 3600), 'hour');
   return rtf.format(Math.round(diffSec / 86400), 'day');
 }
+
+const SHORT = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+/** "2026-12" → "Dez 2026" (para telas pequenas). */
+export function monthShort(ym: string): string {
+  const [y, m] = ym.split('-').map(Number);
+  return `${SHORT[m - 1]} ${y}`;
+}
