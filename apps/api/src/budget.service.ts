@@ -144,6 +144,11 @@ export class BudgetService {
     if (dto.repeat) {
       const t = await this.addTemplateItem(sb, dto);
       templateItemId = t.id;
+      // Em mês futuro, o banco já copiou o item novo do modelo para o mês.
+      const synced = unwrap(
+        await sb.from('month_items').select().eq('month_id', monthId).eq('template_item_id', t.id).limit(1),
+      ) as any[];
+      if (synced.length) return toItem(synced[0]);
     }
     const position = await this.nextPosition(sb, 'month_items', {
       month_id: monthId,

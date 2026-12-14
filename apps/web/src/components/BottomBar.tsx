@@ -47,7 +47,7 @@ export function BottomBar({ ym, backYm, canNext, onPrev, onNext, editing, onTogg
           aria-keyshortcuts="E"
           onClick={onToggleEdit}
         >
-          <span className="edit-icon" aria-hidden="true">{editing ? '✓' : '✎'}</span>
+          {editing && <span className="edit-icon" aria-hidden="true">✓</span>}
           {editing ? 'Pronto' : 'Editar'}
         </button>
       </div>
