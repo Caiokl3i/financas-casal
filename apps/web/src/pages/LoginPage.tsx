@@ -44,6 +44,7 @@ export function LoginPage() {
 
   return (
     <main className="login">
+      <img className="brand" src="/caju-logo.svg" alt="CaJu" width="169" height="64" />
       <h1>Nosso dinheiro do mês</h1>
       <p className="lede">Entre para ver quanto entra, quanto sai e o que sobra.</p>
 

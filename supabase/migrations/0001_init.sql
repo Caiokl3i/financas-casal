@@ -1,4 +1,4 @@
--- Orçamento do Caio e da Júlia — estrutura inicial
+-- CaJu (orçamento do Caio e da Júlia) — estrutura inicial
 -- Valores sempre em centavos (int). Acesso só para as pessoas cadastradas em `people` (via RLS).
 
 create type public.item_kind    as enum ('income', 'expense');

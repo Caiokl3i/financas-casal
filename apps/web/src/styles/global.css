@@ -238,6 +238,7 @@ button, input, select { font: inherit; color: inherit; }
 }
 
 .topbar .eyebrow { font-weight: 800; font-size: 20px; letter-spacing: -0.01em; }
+.login .brand { display: block; height: 64px; width: auto; margin: 0 0 18px; }
 
 main.has-bottombar { padding-bottom: calc(72px + var(--bar-h) + env(safe-area-inset-bottom, 0px)); }
 

@@ -1,7 +1,7 @@
 {
-  "name": "Orçamento do Caio e da Júlia",
-  "short_name": "Orçamento",
-  "description": "Quanto entra, quanto sai e quanto sobra para investir, todo mês.",
+  "name": "CaJu",
+  "short_name": "CaJu",
+  "description": "CaJu, o orçamento do Caio e da Júlia: quanto entra, quanto sai e quanto sobra para investir, todo mês.",
   "lang": "pt-BR",
   "id": "/",
   "start_url": "/",
