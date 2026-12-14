@@ -11,7 +11,7 @@ export class AppController {
   @Public()
   @Get()
   root() {
-    return { name: 'Orçamento do Caio e da Júlia — API', ok: true };
+    return { name: 'CaJu — API', ok: true };
   }
 
   @Public()

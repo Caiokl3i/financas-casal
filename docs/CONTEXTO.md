@@ -1,4 +1,4 @@
-# Finanças do Caio e da Júlia — Documento de contexto para implementação
+# CaJu — Documento de contexto para implementação
 
 > Guia completo para implementar o site de orçamento mensal do casal. Qualquer pessoa (ou agente) que for implementar deve conseguir trabalhar só com este documento.
 >
@@ -108,7 +108,7 @@ Exatamente **2 usuários**: **Caio** (cor azul) e **Júlia** (cor rosa). Não ex
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 ```
 
-No `index.html`: `<html lang="pt-BR">`, `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`, título **"Orçamento do Caio e da Júlia"**.
+No `index.html`: `<html lang="pt-BR">`, `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`, título **"CaJu"**.
 
 ### 2.2 Tokens de cor
 

@@ -44,6 +44,7 @@ export function LoginPage() {
 
   return (
     <main className="login">
+      <p className="eyebrow brand">CaJu</p>
       <h1>Nosso dinheiro do mês</h1>
       <p className="lede">Entre para ver quanto entra, quanto sai e o que sobra.</p>
 

@@ -2,7 +2,7 @@
 // - Páginas: tenta a rede primeiro (sempre pega a versão nova), cai no cache se estiver offline.
 // - Arquivos de /assets/ (nomes com hash), ícones e fontes: cache primeiro.
 // - API e login (outros domínios) não passam pelo cache.
-const CACHE = 'orcamento-v1';
+const CACHE = 'caju-v1';
 const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {
