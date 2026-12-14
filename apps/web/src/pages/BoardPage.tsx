@@ -80,7 +80,7 @@ function BoardPage({ mode }: { mode: Mode }) {
         ) : (
           <>
             <h1>Nosso modelo fixo</h1>
-            <p className="lede">O padrão de todo mês. Mudanças aqui valem para os meses que ainda não foram abertos.</p>
+            <p className="lede">O padrão de todo mês. Mudanças aqui valem para os próximos meses (o mês atual não muda).</p>
           </>
         )}
 

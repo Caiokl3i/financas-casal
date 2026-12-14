@@ -20,6 +20,7 @@ Estrutura real:
 supabase/migrations/0001_init.sql   tabelas, RLS, auditoria, ensure_month()
 supabase/migrations/0002_auth.sql   bloqueio de cadastro + first_access()
 supabase/migrations/0003_seed.sql   Caio, Júlia e os valores do artefato
+supabase/migrations/0004_template_sync.sql  mudanças no modelo valem para os meses futuros
 apps/api/src/main.ts                entrada (Vercel preset NestJS)
 apps/api/src/auth.ts                AuthGuard (valida token no Supabase e confere `people`)
 apps/api/src/supabase.ts            clientes supabase-js e conversão de erros
@@ -335,7 +336,7 @@ Fluxos típicos:
    - O **modelo** (`template_items`, `template_allocations`) é o padrão.
    - Um **mês** (`months` + `month_items` + `month_allocations`) é uma cópia independente, criada **na primeira vez que alguém abre aquele mês**.
    - Editar um mês **não** altera o modelo (exceto "repetir nos próximos meses" ao adicionar, que também cria o item no modelo).
-   - Editar o modelo **não** altera meses já criados (o histórico fica congelado). A tela do modelo deve dizer isso: "Mudanças aqui valem para os meses que ainda não foram abertos."
+   - Editar o modelo atualiza também os meses **futuros** já abertos (triggers da migration 0004); o mês atual e os anteriores não mudam (o histórico fica congelado). A tela do modelo deve dizer isso: "Mudanças aqui valem para os próximos meses."
    - Criação do mês deve ser **idempotente** e segura contra os dois abrirem ao mesmo tempo: `INSERT ... ON CONFLICT (ref_month) DO NOTHING` e cópia dos itens dentro de uma transação, só se o mês acabou de ser criado.
    - Só se cria mês até **1 mês no futuro** (evita criar dezenas de meses navegando). Meses passados nunca abertos são criados sob demanda também (cópia do modelo atual).
 4. **Ordem**: itens têm `position` (int); novos vão para o fim. Sem drag-and-drop no MVP (opcional depois).
