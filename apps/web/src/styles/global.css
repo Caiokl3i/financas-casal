@@ -238,6 +238,21 @@ button, input, select { font: inherit; color: inherit; }
 }
 
 .topbar .eyebrow { font-weight: 800; font-size: 20px; letter-spacing: -0.01em; }
+/* Logo na barra de cima: etiqueta no canto direito (celular), logo completo à esquerda (computador) */
+.topbar { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "eyebrow brand" "actions actions"; align-items: center; gap: 14px; }
+.topbar .eyebrow { grid-area: eyebrow; }
+.topbar .actions { grid-area: actions; }
+.brand-link { grid-area: brand; display: block; line-height: 0; border-radius: 10px; transition: transform .2s var(--ease); }
+.brand-link:hover { transform: translate(-1px, -1px); }
+.brand-link:active { transform: translate(1px, 1px); }
+.brand-link img { display: block; }
+.brand-symbol { width: 48px; height: 48px; }
+.brand-full { display: none !important; height: 50px; width: auto; }
+@media (min-width: 720px) {
+  .topbar { grid-template-columns: auto 1fr auto; grid-template-areas: "brand eyebrow actions"; gap: 22px; }
+  .brand-symbol { display: none !important; }
+  .brand-full { display: block !important; }
+}
 .login .brand { display: block; height: 64px; width: auto; margin: 0 0 18px; }
 
 main.has-bottombar { padding-bottom: calc(72px + var(--bar-h) + env(safe-area-inset-bottom, 0px)); }

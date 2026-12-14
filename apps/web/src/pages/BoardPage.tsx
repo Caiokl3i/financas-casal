@@ -58,6 +58,10 @@ function BoardPage({ mode }: { mode: Mode }) {
     <>
       <main className="has-bottombar">
         <div className="topbar">
+          <Link className="brand-link" to="/" aria-label="CaJu, ir para o mês atual">
+            <img className="brand-symbol" src="/caju-symbol.svg" alt="" width="48" height="48" />
+            <img className="brand-full" src="/caju-logo.svg" alt="" width="132" height="50" />
+          </Link>
           <span className="eyebrow">{ym ? monthLabel(ym) : 'Modelo fixo'}</span>
           <div className="actions">
             {isMonth && <Link className="pill" to="/modelo">Modelo fixo</Link>}

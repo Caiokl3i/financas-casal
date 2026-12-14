@@ -2,8 +2,8 @@
 // - Páginas: tenta a rede primeiro (sempre pega a versão nova), cai no cache se estiver offline.
 // - Arquivos de /assets/ (nomes com hash), ícones e fontes: cache primeiro.
 // - API e login (outros domínios) não passam pelo cache.
-const CACHE = 'caju-v2';
-const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/caju-logo.svg'];
+const CACHE = 'caju-v3';
+const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/caju-logo.svg', '/caju-symbol.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
