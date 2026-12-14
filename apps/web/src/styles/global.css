@@ -238,7 +238,7 @@ button, input, select { font: inherit; color: inherit; }
 }
 
 .topbar .eyebrow { font-weight: 800; font-size: 20px; letter-spacing: -0.01em; }
-.login .brand { display: inline-block; margin: 0 0 14px; padding: 2px 12px; border: 3px solid var(--ink); border-radius: 999px; background: var(--white); box-shadow: 3px 3px 0 var(--ink); font-weight: 800; font-size: 20px; letter-spacing: -0.01em; }
+.login .brand { display: block; height: 64px; width: auto; margin: 0 0 18px; }
 
 main.has-bottombar { padding-bottom: calc(72px + var(--bar-h) + env(safe-area-inset-bottom, 0px)); }
 
