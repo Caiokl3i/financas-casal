@@ -332,8 +332,7 @@ main.has-bottombar { padding-bottom: calc(72px + var(--bar-h) + env(safe-area-in
 
 .banner { animation: slide-down .3s var(--ease) backwards; }
 .field { transition: border-color .2s var(--ease), background-color .2s var(--ease), box-shadow .2s var(--ease); }
-.field:focus { background: var(--white); box-shadow: 3px 3px 0 var(--ink); outline: none; }
-.field:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.field:focus, .field:focus-visible { background: var(--white); box-shadow: 4px 4px 0 var(--ink); outline: none; }
 .rows li[tabindex]:focus-visible, .dest .item[tabindex]:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
 
 /* Quem prefere menos movimento: tudo instantâneo */
