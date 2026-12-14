@@ -256,7 +256,7 @@ function ItemForm(props: {
 }) {
   const [description, setDescription] = useState(props.initial.description);
   const [amount, setAmount] = useState(props.initial.amount);
-  const [repeat, setRepeat] = useState(true);
+  const [repeat, setRepeat] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const descRef = useRef<HTMLInputElement>(null);

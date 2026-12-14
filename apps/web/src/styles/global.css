@@ -184,6 +184,7 @@ button, input, select { font: inherit; color: inherit; }
 .small-btn.primary { background: var(--ink); color: var(--paper); }
 .repeat { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; color: var(--muted); cursor: pointer; }
 .repeat .check:checked { background: var(--ink); }
+.repeat .check:checked::after { border-color: var(--white); }
 
 /* Destinos em edição */
 .dest .item.editable { display: flex; flex-direction: column; gap: 10px; }
