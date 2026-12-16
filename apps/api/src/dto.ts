@@ -4,9 +4,11 @@ import {
   IsEmail,
   IsIn,
   IsInt,
+  IsISO8601,
   IsOptional,
   IsString,
   IsUUID,
+  Matches,
   Max,
   MaxLength,
   Min,
@@ -103,4 +105,60 @@ export class UpdateAllocationDto {
   @IsOptional()
   @IsIn(['pink', 'blue', 'ink'])
   color?: 'pink' | 'blue' | 'ink';
+}
+
+export class CreateShoppingDto {
+  @IsString()
+  @MinLength(1, { message: 'Diga o que querem comprar' })
+  @MaxLength(80)
+  @Transform(trim)
+  label: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(MAX_CENTS)
+  amountCents?: number | null;
+}
+
+export class UpdateShoppingDto {
+  @IsOptional()
+  @IsString()
+  @MinLength(1, { message: 'Diga o que querem comprar' })
+  @MaxLength(80)
+  @Transform(trim)
+  label?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(MAX_CENTS)
+  amountCents?: number | null;
+
+  @IsOptional()
+  @IsBoolean()
+  done?: boolean;
+}
+
+export class CreateAchievementDto {
+  @IsString()
+  @MinLength(1, { message: 'Diga o que vocês conquistaram' })
+  @MaxLength(80)
+  @Transform(trim)
+  title: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(MAX_CENTS)
+  amountCents?: number | null;
+
+  @IsOptional()
+  @IsISO8601({ strict: true }, { message: 'Data inválida' })
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'Data inválida' })
+  achievedOn?: string;
+
+  @IsOptional()
+  @IsUUID()
+  shoppingItemId?: string;
 }

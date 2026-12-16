@@ -300,6 +300,45 @@ main.has-bottombar { padding-bottom: calc(72px + var(--bar-h) + env(safe-area-in
   .bottombar .name .long { display: inline; }
 }
 
+/* ===== Listas: compras e conquistas ===== */
+.lists { display: grid; gap: 28px; }
+.lists .total-line { margin: 0; }
+.list-card { box-shadow: 6px 6px 0 var(--blue); }
+.done-card { box-shadow: 6px 6px 0 var(--ink); }
+.win-card { box-shadow: 6px 6px 0 var(--pink); }
+.rows li .label.as-text {
+  flex: 1; min-width: 0; padding: 0; margin: 0; border: 0; background: none;
+  font: inherit; color: inherit; text-align: left; cursor: pointer;
+}
+.rows li .label.as-text:hover > span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.rows li.paid .label.as-text:hover > span { text-decoration: line-through; }
+.rows li .label.as-text:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
+.ok {
+  width: 28px; height: 28px; padding: 0; flex-shrink: 0;
+  border: 2px solid var(--ink); border-radius: 999px; background: var(--white); color: var(--ink);
+  font-size: 15px; font-weight: 800; line-height: 1; cursor: pointer;
+  transition: transform .12s var(--ease), background-color .2s var(--ease), color .2s var(--ease);
+}
+.ok:hover { background: var(--blue); color: var(--white); }
+.ok.on { background: var(--blue); color: var(--white); }
+.ok.on:hover { background: var(--white); color: var(--ink); }
+.ok:active { transform: scale(.94); }
+.ok:focus-visible, .x:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.total-line.goal b { background: var(--blue); color: #fff; }
+.total-line.win b { background: var(--pink); color: var(--ink); }
+.total-line .hint { display: block; margin-top: 6px; font-size: 16px; font-weight: 500; color: var(--muted); }
+.more { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 20px 16px; border-top: 1.5px dashed #C9C7BF; }
+.more .count { font-size: 15px; color: var(--muted); }
+.banner.ask { background: var(--pink-soft); flex-wrap: wrap; }
+.banner .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.banner .small-btn { min-height: 40px; padding: 4px 14px; border: 2px solid var(--ink); background: var(--white); color: var(--ink); font-size: 16px; font-weight: 600; line-height: 1.2; }
+.banner .small-btn.primary { background: var(--ink); color: var(--paper); }
+.win-label { flex-direction: column; align-items: flex-start !important; gap: 2px !important; }
+.win-label .date { font-size: 14px; color: var(--muted); }
+.edit-row .date-field { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--muted); }
+.edit-row .date-field .field { width: auto; flex: 1; max-width: 220px; color: var(--ink); }
+.pill.active { background: var(--ink); color: var(--paper); }
+
 /* ===== Movimento ===== */
 
 @keyframes bar-in { from { transform: translateY(100%); } to { transform: translateY(0); } }

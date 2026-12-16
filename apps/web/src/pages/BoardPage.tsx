@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Board } from '../components/Board';
 import { BottomBar } from '../components/BottomBar';
-import { supabase } from '../lib/supabase';
+import { TopBar } from '../components/TopBar';
 import { Mode, useBoard, useBoardActions } from '../lib/hooks';
 import { addMonths, currentYm, isValidYm, maxYm, monthLabel, relativeTime } from '../lib/months';
 
@@ -57,17 +57,7 @@ function BoardPage({ mode }: { mode: Mode }) {
   return (
     <>
       <main className="has-bottombar">
-        <div className="topbar">
-          <Link className="brand-link" to="/" aria-label="CaJu, ir para o mês atual">
-            <img className="brand-symbol" src="/caju-symbol.svg" alt="" width="48" height="48" />
-            <img className="brand-full" src="/caju-logo.svg" alt="" width="132" height="50" />
-          </Link>
-          <span className="eyebrow">{ym ? monthLabel(ym) : 'Modelo fixo'}</span>
-          <div className="actions">
-            {isMonth && <Link className="pill" to="/modelo">Modelo fixo</Link>}
-            <button className="pill" onClick={() => supabase.auth.signOut()}>Sair</button>
-          </div>
-        </div>
+        <TopBar eyebrow={ym ? monthLabel(ym) : 'Modelo fixo'} showModelo={isMonth} />
 
         {error && (
           <div className="banner error" role="alert">

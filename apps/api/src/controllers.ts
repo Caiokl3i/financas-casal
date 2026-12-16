@@ -1,8 +1,19 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { BudgetService } from './budget.service';
 import { Current, Ctx, Public } from './auth';
 import { anonClient, unwrap } from './supabase';
-import { CreateAllocationDto, CreateItemDto, FirstAccessDto, UpdateAllocationDto, UpdateItemDto } from './dto';
+import {
+  CreateAchievementDto,
+  CreateAllocationDto,
+  CreateItemDto,
+  CreateShoppingDto,
+  FirstAccessDto,
+  UpdateAllocationDto,
+  UpdateItemDto,
+  UpdateShoppingDto,
+} from './dto';
+import { ListsService } from './lists.service';
+import { parseOffset } from './common/lists';
 
 @Controller()
 export class AppController {
@@ -131,5 +142,55 @@ export class TemplateController {
   @Delete('allocations/:id')
   removeAllocation(@Current() { sb }: Ctx, @Param('id', ParseUUIDPipe) id: string) {
     return this.budget.deleteRow(sb, 'template_allocations', id);
+  }
+}
+
+@Controller('shopping')
+export class ShoppingController {
+  constructor(private readonly lists: ListsService) {}
+
+  @Get()
+  get(@Current() { sb }: Ctx) {
+    return this.lists.shopping(sb);
+  }
+
+  @Get('done')
+  done(@Current() { sb }: Ctx, @Query('offset') offset?: string) {
+    return this.lists.shoppingDone(sb, parseOffset(offset));
+  }
+
+  @Post()
+  add(@Current() { sb }: Ctx, @Body() dto: CreateShoppingDto) {
+    return this.lists.addShopping(sb, dto);
+  }
+
+  @Patch(':id')
+  update(@Current() { sb }: Ctx, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateShoppingDto) {
+    return this.lists.updateShopping(sb, id, dto);
+  }
+
+  @Delete(':id')
+  remove(@Current() { sb }: Ctx, @Param('id', ParseUUIDPipe) id: string) {
+    return this.lists.deleteRow(sb, 'shopping_items', id);
+  }
+}
+
+@Controller('achievements')
+export class AchievementsController {
+  constructor(private readonly lists: ListsService) {}
+
+  @Get()
+  get(@Current() { sb }: Ctx, @Query('offset') offset?: string) {
+    return this.lists.achievements(sb, parseOffset(offset));
+  }
+
+  @Post()
+  add(@Current() { sb }: Ctx, @Body() dto: CreateAchievementDto) {
+    return this.lists.addAchievement(sb, dto);
+  }
+
+  @Delete(':id')
+  remove(@Current() { sb }: Ctx, @Param('id', ParseUUIDPipe) id: string) {
+    return this.lists.deleteRow(sb, 'achievements', id);
   }
 }

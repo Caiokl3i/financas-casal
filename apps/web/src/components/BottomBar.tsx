@@ -8,14 +8,15 @@ interface Props {
   canNext: boolean;
   onPrev: () => void;
   onNext: () => void;
-  editing: boolean;
-  onToggleEdit: () => void;
+  editing?: boolean;
+  /** Sem isso, a barra só mostra a navegação (ex.: na página de listas). */
+  onToggleEdit?: () => void;
 }
 
 /** Barra fixa no rodapé: trocar de mês e entrar/sair do modo edição sem rolar até o topo. */
-export function BottomBar({ ym, backYm, canNext, onPrev, onNext, editing, onToggleEdit }: Props) {
+export function BottomBar({ ym, backYm, canNext, onPrev, onNext, editing = false, onToggleEdit }: Props) {
   return (
-    <nav className={`bottombar${editing ? ' is-editing' : ''}`} aria-label="Controles do mês">
+    <nav className={`bottombar${editing ? ' is-editing' : ''}`} aria-label={onToggleEdit ? 'Controles do mês' : 'Navegação'}>
       <div className="bottombar-inner">
         {ym ? (
           <div className="month-nav">
@@ -40,6 +41,7 @@ export function BottomBar({ ym, backYm, canNext, onPrev, onNext, editing, onTogg
         ) : (
           <Link className="pill" to={`/m/${backYm}`}>‹ Voltar ao mês</Link>
         )}
+        {onToggleEdit && (
         <button
           type="button"
           className={`pill edit-toggle${editing ? ' on' : ''}`}
@@ -50,6 +52,7 @@ export function BottomBar({ ym, backYm, canNext, onPrev, onNext, editing, onTogg
           {editing && <span className="edit-icon" aria-hidden="true">✓</span>}
           {editing ? 'Pronto' : 'Editar'}
         </button>
+        )}
       </div>
     </nav>
   );
