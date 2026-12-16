@@ -48,3 +48,12 @@ export function monthShort(ym: string): string {
   const [y, m] = ym.split('-').map(Number);
   return `${SHORT[m - 1]} ${y}`;
 }
+
+/** Último mês aberto nas abas do mês (para voltar a ele depois de ir em Compras ou Conquistas). */
+let lastYm: string | null = null;
+export function rememberYm(ym: string) {
+  lastYm = ym;
+}
+export function lastOpenYm(): string {
+  return lastYm ?? currentYm();
+}

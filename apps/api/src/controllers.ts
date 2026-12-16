@@ -8,12 +8,13 @@ import {
   CreateItemDto,
   CreateShoppingDto,
   FirstAccessDto,
+  UpdateAchievementDto,
   UpdateAllocationDto,
   UpdateItemDto,
   UpdateShoppingDto,
 } from './dto';
 import { ListsService } from './lists.service';
-import { parseOffset } from './common/lists';
+import { parseOffset, parseStatus } from './common/lists';
 
 @Controller()
 export class AppController {
@@ -180,13 +181,18 @@ export class AchievementsController {
   constructor(private readonly lists: ListsService) {}
 
   @Get()
-  get(@Current() { sb }: Ctx, @Query('offset') offset?: string) {
-    return this.lists.achievements(sb, parseOffset(offset));
+  get(@Current() { sb }: Ctx, @Query('status') status?: string, @Query('offset') offset?: string) {
+    return this.lists.achievements(sb, parseStatus(status), parseOffset(offset));
   }
 
   @Post()
   add(@Current() { sb }: Ctx, @Body() dto: CreateAchievementDto) {
     return this.lists.addAchievement(sb, dto);
+  }
+
+  @Patch(':id')
+  update(@Current() { sb }: Ctx, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateAchievementDto) {
+    return this.lists.updateAchievement(sb, id, dto);
   }
 
   @Delete(':id')

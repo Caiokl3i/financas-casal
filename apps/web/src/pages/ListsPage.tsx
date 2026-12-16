@@ -1,11 +1,10 @@
-import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { FormEvent, ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { afterLeave, Money } from '../components/Board';
-import { BottomBar } from '../components/BottomBar';
-import { TopBar } from '../components/TopBar';
+import { TabBar } from '../components/TabBar';
+import { AccountLinks, TopBar } from '../components/TopBar';
 import type { Achievement, ShoppingItem } from '../lib/api';
 import { formatDate, ListActions, todayIso, useAchievements, useListActions, useShopping, useShoppingDone } from '../lib/lists';
 import { centsToInput, formatBRL, parseBRL } from '../lib/money';
-import { currentYm } from '../lib/months';
 
 const N = (c: number) => formatBRL(c, { symbol: false });
 
@@ -15,34 +14,44 @@ function parseOptionalBRL(s: string): number | null | undefined {
   return parseBRL(s) ?? undefined;
 }
 
-export function ListsPage() {
+/** Moldura das páginas de lista: barra de cima, título, aviso de erro e abas. */
+function ListPage({ tab, title, lede, children }: { tab: string; title: string; lede: string; children: (actions: ListActions) => ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const onError = useCallback((msg: string) => setError(msg), []);
   const actions = useListActions(onError);
-
   return (
     <>
-      <main className="has-bottombar">
-        <TopBar eyebrow="Listas" showListas={false} />
-
+      <TopBar title={tab} />
+      <main className="has-tabbar">
         {error && (
           <div className="banner error" role="alert">
             <span>Não deu para salvar: {error}</span>
             <button aria-label="Fechar aviso" onClick={() => setError(null)}>×</button>
           </div>
         )}
-
-        <h1>Nossas listas</h1>
-        <p className="lede">O que queremos comprar e o que já conquistamos juntos.</p>
-
-        <div className="board-fade">
-          <ShoppingSection actions={actions} />
-          <AchievementsSection actions={actions} />
-        </div>
+        <div className="page-head"><h1>{title}</h1></div>
+        <p className="lede">{lede}</p>
+        <AccountLinks className="mobile-only" />
+        <div className="board-fade">{children(actions)}</div>
       </main>
-
-      <BottomBar ym={null} backYm={currentYm()} canNext={false} onPrev={() => {}} onNext={() => {}} />
+      <TabBar />
     </>
+  );
+}
+
+export function ShoppingPage() {
+  return (
+    <ListPage tab="Compras" title="Nossa lista de compras" lede="O que queremos comprar. Coloquem um valor médio para ter uma meta clara e marquem ✓ quando comprarem.">
+      {(actions) => <ShoppingSection actions={actions} />}
+    </ListPage>
+  );
+}
+
+export function AchievementsPage() {
+  return (
+    <ListPage tab="Conquistas" title="Nossas conquistas" lede="O que queremos conquistar e o que já conseguimos juntos. Marquem ✓ quando realizarem uma meta.">
+      {(actions) => <AchievementsSection actions={actions} />}
+    </ListPage>
   );
 }
 
@@ -60,10 +69,7 @@ function ShoppingSection({ actions }: { actions: ListActions }) {
   const t = data?.totals;
 
   return (
-    <section>
-      <h2>1. Lista de compras</h2>
-      <p className="help">O que queremos comprar. Coloquem um valor médio para ter uma meta clara e marquem ✓ quando comprarem.</p>
-
+    <>
       {ask && (
         <div className="banner ask" role="status">
           <span>Comprado: <b>{ask.label}</b>! Colocar nas conquistas?</span>
@@ -102,52 +108,47 @@ function ShoppingSection({ actions }: { actions: ListActions }) {
       )}
 
       {data && (
-        <div className="lists">
-          <div className="card list-card">
-            <header>
-              <h3>Queremos comprar</h3>
-              <span className="tot"><Money cents={data.totals.pendente} /></span>
-            </header>
-            <ul className="rows">
-              {data.pending.length === 0 && <li><span className="off">Nada na lista por enquanto</span></li>}
-              {data.pending.map((it) => (
-                <ShoppingRow
-                  key={it.id}
-                  item={it}
-                  actions={actions}
-                  onBought={() => { setSaved(null); setAsk(it); }}
+        <div className="cols">
+          <div className="lists">
+            <div className="card list-card">
+              <header>
+                <h3>Queremos comprar</h3>
+                <span className="tot"><Money cents={data.totals.pendente} /></span>
+              </header>
+              <ul className="rows">
+                {data.pending.length === 0 && <li><span className="off">Nada na lista por enquanto</span></li>}
+                {data.pending.map((it) => (
+                  <ShoppingRow key={it.id} item={it} actions={actions} onBought={() => { setSaved(null); setAsk(it); }} />
+                ))}
+                <AddRow
+                  label="+ adicionar"
+                  placeholder="O que querem comprar?"
+                  amountPlaceholder="valor médio"
+                  onSubmit={(label, amountCents) => actions.addShopping({ label, amountCents })}
                 />
-              ))}
-              <AddRow
-                label="+ adicionar"
-                placeholder="O que querem comprar?"
-                amountPlaceholder="valor médio"
-                onSubmit={(label, amountCents) => actions.addShopping({ label, amountCents })}
-              />
-            </ul>
+              </ul>
+            </div>
+            {t && (
+              <p className="total-line goal">
+                Falta comprar <b><Money cents={t.pendente} /></b>
+                {t.pendentesSemValor > 0 && (
+                  <small className="hint">
+                    {t.pendentesSemValor === 1 ? '1 item ainda sem valor' : `${t.pendentesSemValor} itens ainda sem valor`}
+                  </small>
+                )}
+              </p>
+            )}
           </div>
 
-          {t && (
-            <p className="total-line goal">
-              Falta comprar <b><Money cents={t.pendente} /></b>
-              {t.pendentesSemValor > 0 && (
-                <small className="hint">
-                  {t.pendentesSemValor === 1 ? '1 item ainda sem valor' : `${t.pendentesSemValor} itens ainda sem valor`}
-                </small>
-              )}
-            </p>
-          )}
-
-          {doneTotal > 0 && (
+          <div className="lists">
             <div className="card list-card done-card">
               <header>
                 <h3>Já compramos</h3>
                 <span className="tot"><Money cents={data.totals.comprado} /></span>
               </header>
               <ul className="rows">
-                {doneItems.map((it) => (
-                  <ShoppingRow key={it.id} item={it} actions={actions} />
-                ))}
+                {doneTotal === 0 && <li><span className="off">Quando comprarem, o item aparece aqui</span></li>}
+                {doneItems.map((it) => <ShoppingRow key={it.id} item={it} actions={actions} />)}
               </ul>
               <MoreButton
                 shown={doneItems.length}
@@ -156,19 +157,42 @@ function ShoppingSection({ actions }: { actions: ListActions }) {
                 onMore={done.hasNextPage ? () => done.fetchNextPage() : undefined}
               />
             </div>
-          )}
+          </div>
         </div>
       )}
-    </section>
+    </>
+  );
+}
+
+function useConfirm() {
+  const [confirm, setConfirm] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const arm = () => {
+    setConfirm(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setConfirm(false), 3000);
+  };
+  return [confirm, arm] as const;
+}
+
+function RemoveButton({ name, onRemove }: { name: string; onRemove: () => void }) {
+  const [confirm, arm] = useConfirm();
+  return (
+    <button
+      type="button"
+      className={`x${confirm ? ' confirm' : ''}`}
+      aria-label={confirm ? `Confirmar: remover ${name}` : `Remover ${name}`}
+      onClick={() => (confirm ? onRemove() : arm())}
+    >
+      {confirm ? 'Remover?' : '×'}
+    </button>
   );
 }
 
 function ShoppingRow({ item, actions, onBought }: { item: ShoppingItem; actions: ListActions; onBought?: () => void }) {
   const [editing, setEditing] = useState(false);
-  const [confirmDel, setConfirmDel] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
 
   if (editing) {
     return (
@@ -220,113 +244,180 @@ function ShoppingRow({ item, actions, onBought }: { item: ShoppingItem; actions:
         >
           ✓
         </button>
-        <button
-          type="button"
-          className={`x${confirmDel ? ' confirm' : ''}`}
-          aria-label={confirmDel ? `Confirmar: remover ${item.label}` : `Remover ${item.label}`}
-          onClick={() => {
-            if (confirmDel) {
-              setLeaving(true);
-              afterLeave(() => actions.deleteShopping(item.id));
-            } else {
-              setConfirmDel(true);
-              timer.current = window.setTimeout(() => setConfirmDel(false), 3000);
-            }
+        <RemoveButton
+          name={item.label}
+          onRemove={() => {
+            setLeaving(true);
+            afterLeave(() => actions.deleteShopping(item.id));
           }}
-        >
-          {confirmDel ? 'Remover?' : '×'}
-        </button>
+        />
       </span>
     </li>
   );
 }
 
-/* ---------------- Conquistas ---------------- */
+/* ---------------- Conquistas e metas ---------------- */
 
 function AchievementsSection({ actions }: { actions: ListActions }) {
-  const q = useAchievements();
-  const items = q.data?.pages.flatMap((p) => p.items) ?? [];
-  const first = q.data?.pages[0];
+  const goals = useAchievements('goal');
+  const wins = useAchievements('done');
+  const goalItems = goals.data?.pages.flatMap((p) => p.items) ?? [];
+  const winItems = wins.data?.pages.flatMap((p) => p.items) ?? [];
+  const g = goals.data?.pages[0];
+  const w = wins.data?.pages[0];
+  const [justWon, setJustWon] = useState<string | null>(null);
 
+  const loadErr = goals.error ?? wins.error;
   return (
-    <section>
-      <h2>2. Nossas conquistas</h2>
-      <p className="help">O que já conseguimos juntos. Entra aqui quando vocês compram algo da lista ou quando quiserem anotar.</p>
-
-      {q.isLoading && <p className="loading">Carregando…</p>}
-      {q.error && !q.data && (
+    <>
+      {justWon && (
+        <div className="banner info" role="status">
+          <span>“{justWon}” foi conquistado! 🎉</span>
+          <button aria-label="Fechar aviso" onClick={() => setJustWon(null)}>×</button>
+        </div>
+      )}
+      {(goals.isLoading || wins.isLoading) && <p className="loading">Carregando…</p>}
+      {loadErr && !(g && w) && (
         <div className="banner error" role="alert">
-          <span>Não deu para carregar: {q.error.message}</span>
-          <button className="small-btn" onClick={() => q.refetch()}>Tentar de novo</button>
+          <span>Não deu para carregar: {loadErr.message}</span>
+          <button className="small-btn" onClick={() => { goals.refetch(); wins.refetch(); }}>Tentar de novo</button>
         </div>
       )}
 
-      {first && (
-        <div className="lists">
-          <div className="card list-card win-card">
-            <header>
-              <h3>Conquistamos</h3>
-              <span className="tot"><Money cents={first.totalCents} /></span>
-            </header>
-            <ul className="rows">
-              {items.length === 0 && <li><span className="off">A primeira conquista vem aí</span></li>}
-              {items.map((a) => <AchievementRow key={a.id} item={a} actions={actions} />)}
-              <AddRow
-                label="+ anotar conquista"
-                placeholder="O que conquistamos?"
-                amountPlaceholder="valor"
-                withDate
-                onSubmit={(title, amountCents, achievedOn) => actions.addAchievement({ title, amountCents, achievedOn })}
+      {g && w && (
+        <div className="cols">
+          <div className="lists">
+            <div className="card list-card goal-card">
+              <header>
+                <h3>Queremos conquistar</h3>
+                <span className="tot"><Money cents={g.totalCents} /></span>
+              </header>
+              <ul className="rows">
+                {goalItems.length === 0 && <li><span className="off">Anotem a primeira meta de vocês</span></li>}
+                {goalItems.map((a) => (
+                  <AchievementRow key={a.id} item={a} actions={actions} onWon={() => setJustWon(a.title)} />
+                ))}
+                <AddRow
+                  label="+ nova meta"
+                  placeholder="O que queremos conquistar?"
+                  amountPlaceholder="valor"
+                  onSubmit={(title, amountCents) => actions.addAchievement({ title, amountCents, achieved: false })}
+                />
+              </ul>
+              <MoreButton
+                shown={goalItems.length}
+                total={g.total}
+                loading={goals.isFetchingNextPage}
+                onMore={goals.hasNextPage ? () => goals.fetchNextPage() : undefined}
               />
-            </ul>
-            <MoreButton
-              shown={items.length}
-              total={first.total}
-              loading={q.isFetchingNextPage}
-              onMore={q.hasNextPage ? () => q.fetchNextPage() : undefined}
-            />
+            </div>
+            {g.total > 0 && (
+              <p className="total-line goal">
+                {g.total === 1 ? '1 meta' : `${g.total} metas`}
+                {g.totalCents > 0 && <>, pedindo <b><Money cents={g.totalCents} /></b></>}
+              </p>
+            )}
           </div>
-          {first.total > 0 && (
-            <p className="total-line win">
-              {first.total === 1 ? 'Nossa primeira conquista juntos' : `Já são ${first.total} conquistas juntos`}
-              {first.totalCents > 0 && <>, somando <b><Money cents={first.totalCents} /></b></>}
-            </p>
-          )}
+
+          <div className="lists">
+            <div className="card list-card win-card">
+              <header>
+                <h3>Já conquistamos</h3>
+                <span className="tot"><Money cents={w.totalCents} /></span>
+              </header>
+              <ul className="rows">
+                {winItems.length === 0 && <li><span className="off">A primeira conquista vem aí</span></li>}
+                {winItems.map((a) => <AchievementRow key={a.id} item={a} actions={actions} />)}
+                <AddRow
+                  label="+ anotar conquista"
+                  placeholder="O que conquistamos?"
+                  amountPlaceholder="valor"
+                  withDate
+                  onSubmit={(title, amountCents, achievedOn) => actions.addAchievement({ title, amountCents, achievedOn, achieved: true })}
+                />
+              </ul>
+              <MoreButton
+                shown={winItems.length}
+                total={w.total}
+                loading={wins.isFetchingNextPage}
+                onMore={wins.hasNextPage ? () => wins.fetchNextPage() : undefined}
+              />
+            </div>
+            {w.total > 0 && (
+              <p className="total-line win">
+                {w.total === 1 ? 'Nossa primeira conquista juntos' : `Já são ${w.total} conquistas juntos`}
+                {w.totalCents > 0 && <>, somando <b><Money cents={w.totalCents} /></b></>}
+              </p>
+            )}
+          </div>
         </div>
       )}
-    </section>
+    </>
   );
 }
 
-function AchievementRow({ item, actions }: { item: Achievement; actions: ListActions }) {
-  const [confirmDel, setConfirmDel] = useState(false);
+function AchievementRow({ item, actions, onWon }: { item: Achievement; actions: ListActions; onWon?: () => void }) {
+  const [editing, setEditing] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  if (editing) {
+    return (
+      <li>
+        <ItemForm
+          initial={{
+            text: item.title,
+            amount: item.amountCents == null ? '' : centsToInput(item.amountCents),
+            date: item.achieved ? (item.achievedOn ?? todayIso()) : undefined,
+          }}
+          placeholder={item.achieved ? 'O que conquistamos?' : 'O que queremos conquistar?'}
+          amountPlaceholder="valor"
+          submitLabel="Salvar"
+          onCancel={() => setEditing(false)}
+          onSubmit={async (title, amountCents, achievedOn) => {
+            actions.updateAchievement(item.id, { title, amountCents, ...(achievedOn ? { achievedOn } : {}) });
+            setEditing(false);
+          }}
+        />
+      </li>
+    );
+  }
+
+  const value = item.amountCents == null ? null : N(item.amountCents);
   return (
     <li className={leaving ? 'leaving' : undefined}>
-      <span className="label win-label">
+      <button
+        type="button"
+        className="label as-text win-label"
+        onClick={() => setEditing(true)}
+        aria-label={`Editar ${item.title}${value ? `, ${formatBRL(item.amountCents!)}` : ''}`}
+      >
         <span>{item.title}</span>
-        <small className="date">{formatDate(item.achievedOn)}</small>
-      </span>
+        {item.achieved && item.achievedOn && <small className="date">{formatDate(item.achievedOn)}</small>}
+      </button>
       <span className="right">
-        {item.amountCents != null && <b>{N(item.amountCents)}</b>}
+        {value && <b>{value}</b>}
         <button
           type="button"
-          className={`x${confirmDel ? ' confirm' : ''}`}
-          aria-label={confirmDel ? `Confirmar: remover ${item.title}` : `Remover ${item.title}`}
+          className={`ok${item.achieved ? ' on win' : ''}`}
+          aria-pressed={item.achieved}
+          aria-label={item.achieved ? `Desfazer: ${item.title} volta para as metas` : `Marcar ${item.title} como conquistado`}
           onClick={() => {
-            if (confirmDel) {
-              setLeaving(true);
-              afterLeave(() => actions.deleteAchievement(item.id));
-            } else {
-              setConfirmDel(true);
-              timer.current = window.setTimeout(() => setConfirmDel(false), 3000);
-            }
+            setLeaving(true);
+            afterLeave(() => {
+              actions.updateAchievement(item.id, { achieved: !item.achieved });
+              if (!item.achieved) onWon?.();
+            });
           }}
         >
-          {confirmDel ? 'Remover?' : '×'}
+          ✓
         </button>
+        <RemoveButton
+          name={item.title}
+          onRemove={() => {
+            setLeaving(true);
+            afterLeave(() => actions.deleteAchievement(item.id));
+          }}
+        />
       </span>
     </li>
   );
@@ -425,7 +516,7 @@ function ItemForm(props: {
       <input
         className="field money"
         placeholder={props.amountPlaceholder}
-        aria-label="Valor médio em reais (opcional)"
+        aria-label="Valor em reais (opcional)"
         inputMode="decimal"
         value={amount}
         onChange={(e) => { setAmount(e.target.value); setErr(null); }}

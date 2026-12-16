@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextOffset, parseOffset, shoppingTotals } from './lists';
+import { nextOffset, parseOffset, parseStatus, shoppingTotals, todaySaoPaulo } from './lists';
 
 describe('shoppingTotals', () => {
   it('separa o que falta do que já foi comprado', () => {
@@ -24,5 +24,17 @@ describe('paginação', () => {
     expect(nextOffset(0, 10, 25)).toBe(10);
     expect(nextOffset(20, 5, 25)).toBeNull();
     expect(nextOffset(0, 0, 0)).toBeNull();
+  });
+});
+
+describe('conquistas e metas', () => {
+  it('lê o status', () => {
+    expect(parseStatus('goal')).toBe('goal');
+    expect(parseStatus('done')).toBe('done');
+    expect(parseStatus(undefined)).toBe('done');
+    expect(parseStatus('x')).toBe('done');
+  });
+  it('hoje é o dia de Brasília', () => {
+    expect(todaySaoPaulo(new Date('2026-12-17T02:30:00Z'))).toBe('2026-12-16');
   });
 });

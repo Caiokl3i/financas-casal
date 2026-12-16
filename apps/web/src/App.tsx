@@ -3,7 +3,7 @@ import { useSession } from './lib/hooks';
 import { currentYm } from './lib/months';
 import { LoginPage } from './pages/LoginPage';
 import { MonthPage, TemplatePage } from './pages/BoardPage';
-import { ListsPage } from './pages/ListsPage';
+import { AchievementsPage, ShoppingPage } from './pages/ListsPage';
 
 export function App() {
   const session = useSession();
@@ -20,9 +20,13 @@ export function App() {
 
   return (
     <Routes>
-      <Route path="/m/:ym" element={<MonthPage />} />
+      <Route path="/m/:ym" element={<MonthPage section="mes" />} />
+      <Route path="/m/:ym/entra-sai" element={<MonthPage section="entra-sai" />} />
+      <Route path="/m/:ym/sobra" element={<MonthPage section="sobra" />} />
       <Route path="/modelo" element={<TemplatePage />} />
-      <Route path="/listas" element={<ListsPage />} />
+      <Route path="/compras" element={<ShoppingPage />} />
+      <Route path="/conquistas" element={<AchievementsPage />} />
+      <Route path="/listas" element={<Navigate to="/compras" replace />} />
       <Route path="*" element={<Navigate to={`/m/${currentYm()}`} replace />} />
     </Routes>
   );

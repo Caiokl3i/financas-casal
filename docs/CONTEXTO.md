@@ -4,12 +4,26 @@
 >
 > Referência visual: artefato **"Orçamento do Caio e da Júlia"** — https://claude.ai/artifact/J4Yw1BE5CSjoTfJ3Bq7SnM
 
-### Listas (compras e conquistas) — `/listas`
+### Navegação por abas
 
-- **Compras:** cada item tem nome e um valor médio opcional. ✓ marca como comprado: o item vai, riscado, para "Já compramos" (mais recentes primeiro) e o site pergunta se vira conquista. ✕ remove (pede confirmação no segundo toque). Tocar no nome edita. "Falta comprar" soma os itens pendentes que têm valor.
-- **Conquistas:** título, valor opcional e data (hoje, no horário de Brasília). Entram pelo "Sim, conquistamos!" depois de uma compra ou à mão em "+ anotar conquista". Se o item de compra for apagado, a conquista continua.
-- **Paginação:** "Já compramos" e "Conquistas" carregam 10 por vez ("Mostrar mais"). Os totais são calculados na API sobre a lista inteira.
-- **API:** `GET /shopping`, `GET /shopping/done?offset=`, `POST /shopping`, `PATCH|DELETE /shopping/:id`, `GET /achievements?offset=`, `POST /achievements`, `DELETE /achievements/:id`.
+| Aba | Rota |
+|---|---|
+| Mês (painel do mês) | `/m/AAAA-MM` |
+| Entra e sai | `/m/AAAA-MM/entra-sai` |
+| Sobra | `/m/AAAA-MM/sobra` |
+| Compras | `/compras` (`/listas` redireciona para cá) |
+| Conquistas | `/conquistas` |
+
+- Celular: barra de abas embaixo (some enquanto se digita). Computador (≥ 960px): trilho de botões fixo à direita.
+- Barra de cima sempre grudada no topo: no celular, troca de mês à esquerda e o logo à direita; no computador, logo, troca de mês no centro, Modelo fixo e Sair. No celular, Modelo fixo e Sair ficam abaixo do título.
+- O Editar fica ao lado do título nas abas Entra e sai e Sobra (atalho E). ←/→ trocam de mês mantendo a aba.
+
+### Compras e conquistas
+
+- **Compras:** nome e valor médio opcional. ✓ marca como comprado (vai riscado para "Já compramos" e o site pergunta se vira conquista); ✕ remove (confirma no segundo toque); tocar no nome edita.
+- **Conquistas:** duas listas. "Queremos conquistar" são metas (`achieved = false`, sem data); o ✓ move a meta para "Já conquistamos" com a data de hoje e o ✓ preenchido desfaz. Conquistas também entram pela compra ou à mão, com data.
+- Paginação de 10 em 10 ("Mostrar mais"); totais calculados na API sobre a lista inteira.
+- **API:** `GET /shopping`, `GET /shopping/done?offset=`, `POST /shopping`, `PATCH|DELETE /shopping/:id`, `GET /achievements?status=done|goal&offset=`, `POST /achievements` (`achieved: false` cria meta), `PATCH|DELETE /achievements/:id`.
 
 ---
 
@@ -29,6 +43,7 @@ supabase/migrations/0002_auth.sql   bloqueio de cadastro + first_access()
 supabase/migrations/0003_seed.sql   Caio, Júlia e os valores do artefato
 supabase/migrations/0004_template_sync.sql  mudanças no modelo valem para os meses futuros
 supabase/migrations/0005_lists.sql  lista de compras (shopping_items) e conquistas (achievements)
+supabase/migrations/0006_goals.sql  metas em conquistas (achievements.achieved = false)
 apps/api/src/main.ts                entrada (Vercel preset NestJS)
 apps/api/src/auth.ts                AuthGuard (valida token no Supabase e confere `people`)
 apps/api/src/supabase.ts            clientes supabase-js e conversão de erros
@@ -37,7 +52,9 @@ apps/api/src/lists.service.ts       lista de compras e conquistas (paginadas de 
 apps/api/src/controllers.ts         rotas (seção 8.2) + POST /auth/first-access
 apps/web/src/styles/global.css      CSS do artefato + elementos novos
 apps/web/src/components/Board.tsx   resumo, cartões, linhas, divisão da sobra
-apps/web/src/pages/                 LoginPage, BoardPage (mês e modelo), ListsPage (/listas)
+apps/web/src/pages/                 LoginPage, BoardPage (abas do mês e modelo), ListsPage (Compras e Conquistas)
+apps/web/src/components/TabBar.tsx  abas: barra embaixo no celular, trilho de ícones à direita no PC
+apps/web/src/components/TopBar.tsx  barra de cima grudada no topo com a troca de mês ‹ Dez 2026 ›
 ```
 
 Variáveis de ambiente (todas públicas):

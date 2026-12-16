@@ -28,3 +28,13 @@ export function nextOffset(offset: number, got: number, total: number): number |
   const next = offset + got;
   return got > 0 && next < total ? next : null;
 }
+
+/** Data de hoje (AAAA-MM-DD) no horário de Brasília. */
+export function todaySaoPaulo(now = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(now);
+}
+
+/** "?status=" das conquistas: metas ("goal") ou já conquistadas ("done", padrão). */
+export function parseStatus(raw: unknown): 'done' | 'goal' {
+  return raw === 'goal' ? 'goal' : 'done';
+}
