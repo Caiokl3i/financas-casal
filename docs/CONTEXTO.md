@@ -4,6 +4,13 @@
 >
 > Referência visual: artefato **"Orçamento do Caio e da Júlia"** — https://claude.ai/artifact/J4Yw1BE5CSjoTfJ3Bq7SnM
 
+### Listas (compras e conquistas) — `/listas`
+
+- **Compras:** cada item tem nome e um valor médio opcional. ✓ marca como comprado: o item vai, riscado, para "Já compramos" (mais recentes primeiro) e o site pergunta se vira conquista. ✕ remove (pede confirmação no segundo toque). Tocar no nome edita. "Falta comprar" soma os itens pendentes que têm valor.
+- **Conquistas:** título, valor opcional e data (hoje, no horário de Brasília). Entram pelo "Sim, conquistamos!" depois de uma compra ou à mão em "+ anotar conquista". Se o item de compra for apagado, a conquista continua.
+- **Paginação:** "Já compramos" e "Conquistas" carregam 10 por vez ("Mostrar mais"). Os totais são calculados na API sobre a lista inteira.
+- **API:** `GET /shopping`, `GET /shopping/done?offset=`, `POST /shopping`, `PATCH|DELETE /shopping/:id`, `GET /achievements?offset=`, `POST /achievements`, `DELETE /achievements/:id`.
+
 ---
 
 ## 0. Como ficou implementado (vale mais que as seções abaixo onde houver diferença)
@@ -21,14 +28,16 @@ supabase/migrations/0001_init.sql   tabelas, RLS, auditoria, ensure_month()
 supabase/migrations/0002_auth.sql   bloqueio de cadastro + first_access()
 supabase/migrations/0003_seed.sql   Caio, Júlia e os valores do artefato
 supabase/migrations/0004_template_sync.sql  mudanças no modelo valem para os meses futuros
+supabase/migrations/0005_lists.sql  lista de compras (shopping_items) e conquistas (achievements)
 apps/api/src/main.ts                entrada (Vercel preset NestJS)
 apps/api/src/auth.ts                AuthGuard (valida token no Supabase e confere `people`)
 apps/api/src/supabase.ts            clientes supabase-js e conversão de erros
 apps/api/src/budget.service.ts      regras de mês, modelo, itens e destinos
+apps/api/src/lists.service.ts       lista de compras e conquistas (paginadas de 10 em 10)
 apps/api/src/controllers.ts         rotas (seção 8.2) + POST /auth/first-access
 apps/web/src/styles/global.css      CSS do artefato + elementos novos
 apps/web/src/components/Board.tsx   resumo, cartões, linhas, divisão da sobra
-apps/web/src/pages/                 LoginPage, BoardPage (mês e modelo)
+apps/web/src/pages/                 LoginPage, BoardPage (mês e modelo), ListsPage (/listas)
 ```
 
 Variáveis de ambiente (todas públicas):
@@ -40,7 +49,7 @@ Variáveis de ambiente (todas públicas):
 
 Rodar localmente: `cd apps/api && npm i && npm run build && node --env-file=.env dist/main.js` e `cd apps/web && npm i && npm run dev` (copiar os `.env.example`). Testes: `npm test` em cada app.
 
-Migrações: aplicadas no projeto Supabase **Finance-lovers** (`pynxfpvelswhzdudfuhb`); para recriar em outro projeto, rodar os três SQL em ordem no SQL Editor.
+Migrações: aplicadas no projeto Supabase **Finance-lovers** (`pynxfpvelswhzdudfuhb`); para recriar em outro projeto, rodar os SQL de `supabase/migrations` em ordem no SQL Editor.
 
 ---
 

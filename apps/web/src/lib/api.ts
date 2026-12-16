@@ -97,3 +97,39 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
   }
   return json as T;
 }
+
+/* ---------------- Listas: compras e conquistas ---------------- */
+
+export interface ShoppingItem {
+  id: string;
+  label: string;
+  amountCents: number | null;
+  done: boolean;
+  doneAt: string | null;
+  position: number;
+}
+export interface ShoppingTotals {
+  pendente: number;
+  comprado: number;
+  pendentesSemValor: number;
+  compradosCount: number;
+}
+export interface Shopping {
+  pending: ShoppingItem[];
+  totals: ShoppingTotals;
+}
+export interface Page<T> {
+  items: T[];
+  total: number;
+  nextOffset: number | null;
+}
+export interface Achievement {
+  id: string;
+  title: string;
+  amountCents: number | null;
+  achievedOn: string; // AAAA-MM-DD
+  shoppingItemId: string | null;
+}
+export interface AchievementsPage extends Page<Achievement> {
+  totalCents: number;
+}

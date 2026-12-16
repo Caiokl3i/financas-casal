@@ -7,14 +7,14 @@ import { prefersReducedMotion, useAnimatedNumber } from '../lib/useAnimatedNumbe
 const R = (c: number) => formatBRL(c);
 const N = (c: number) => formatBRL(c, { symbol: false });
 /** Valor em R$ que "conta" suavemente até o novo número. */
-function Money({ cents, symbol = true }: { cents: number; symbol?: boolean }) {
+export function Money({ cents, symbol = true }: { cents: number; symbol?: boolean }) {
   const v = useAnimatedNumber(cents);
   return <>{formatBRL(v, { symbol })}</>;
 }
 
 /** Espera a animação de saída antes de remover (ou remove na hora com movimento reduzido). */
-const LEAVE_MS = 200;
-function afterLeave(fn: () => void) {
+export const LEAVE_MS = 200;
+export function afterLeave(fn: () => void) {
   if (prefersReducedMotion()) fn();
   else setTimeout(fn, LEAVE_MS);
 }
