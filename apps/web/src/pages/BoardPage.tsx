@@ -1,28 +1,38 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { Board } from '../components/Board';
-import { BottomBar } from '../components/BottomBar';
-import { TopBar } from '../components/TopBar';
+import { Board, EntraSai, SobraSection } from '../components/Board';
+import { MonthOverview } from '../components/MonthOverview';
+import { TabBar } from '../components/TabBar';
+import { AccountLinks, TopBar } from '../components/TopBar';
 import { Mode, useBoard, useBoardActions } from '../lib/hooks';
-import { addMonths, currentYm, isValidYm, maxYm, monthLabel, relativeTime } from '../lib/months';
+import { addMonths, currentYm, isValidYm, maxYm, relativeTime, rememberYm } from '../lib/months';
 
-export function MonthPage() {
+export type MonthSection = 'mes' | 'entra-sai' | 'sobra';
+
+const COPY: Record<MonthSection | 'modelo', { title: string; lede: string }> = {
+  mes: { title: 'Nosso dinheiro do mês', lede: 'Quanto entra, quanto sai e o que fazemos com o que sobra.' },
+  'entra-sai': { title: 'O que entra e o que sai', lede: 'As entradas e as contas de cada um. Marque o quadradinho quando pagar.' },
+  sobra: { title: 'O que sobra e para onde vai', lede: 'O que fica depois das contas e para onde cada parte vai.' },
+  modelo: { title: 'Nosso modelo fixo', lede: 'O padrão de todo mês. Mudanças aqui valem para os próximos meses (o mês atual não muda).' },
+};
+
+export function MonthPage({ section }: { section: MonthSection }) {
   const { ym } = useParams();
   if (!isValidYm(ym) || ym > maxYm()) return <Navigate to={`/m/${currentYm()}`} replace />;
-  return <BoardPage mode={{ kind: 'month', ym }} />;
+  return <BoardPage mode={{ kind: 'month', ym }} section={section} />;
 }
 
 export function TemplatePage() {
-  return <BoardPage mode={{ kind: 'template' }} />;
+  return <BoardPage mode={{ kind: 'template' }} section="modelo" />;
 }
 
 /** Não dispara atalho enquanto a pessoa digita num campo. */
-function isTyping(target: EventTarget | null) {
+export function isTyping(target: EventTarget | null) {
   const el = target as HTMLElement | null;
   return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
 }
 
-function BoardPage({ mode }: { mode: Mode }) {
+function BoardPage({ mode, section }: { mode: Mode; section: MonthSection | 'modelo' }) {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const onError = useCallback((msg: string) => setError(msg), []);
@@ -31,17 +41,24 @@ function BoardPage({ mode }: { mode: Mode }) {
   const navigate = useNavigate();
   const isMonth = mode.kind === 'month';
   const ym = isMonth ? mode.ym : null;
+  const editable = section !== 'mes';
+  const copy = COPY[section];
 
+  useEffect(() => { if (ym) rememberYm(ym); }, [ym]);
+  // Trocar de aba sai do modo edição
+  useEffect(() => setEditing(false), [section]);
+
+  const sub = section === 'mes' || section === 'modelo' ? '' : `/${section}`;
   const canNext = !!ym && addMonths(ym, 1) <= maxYm();
-  const goPrev = useCallback(() => ym && navigate(`/m/${addMonths(ym, -1)}`), [ym, navigate]);
-  const goNext = useCallback(() => ym && canNext && navigate(`/m/${addMonths(ym, 1)}`), [ym, canNext, navigate]);
+  const goPrev = useCallback(() => ym && navigate(`/m/${addMonths(ym, -1)}${sub}`), [ym, sub, navigate]);
+  const goNext = useCallback(() => ym && canNext && navigate(`/m/${addMonths(ym, 1)}${sub}`), [ym, sub, canNext, navigate]);
   const toggleEdit = useCallback(() => setEditing((e) => !e), []);
 
   // Atalhos no computador: E = Editar/Pronto, ← → = trocar de mês.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return;
-      if (e.key === 'e' || e.key === 'E') {
+      if ((e.key === 'e' || e.key === 'E') && editable) {
         e.preventDefault();
         toggleEdit();
       } else if (e.key === 'ArrowLeft' && ym) {
@@ -52,13 +69,16 @@ function BoardPage({ mode }: { mode: Mode }) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [toggleEdit, goPrev, goNext, ym]);
+  }, [toggleEdit, goPrev, goNext, ym, editable]);
 
   return (
     <>
-      <main className="has-bottombar">
-        <TopBar eyebrow={ym ? monthLabel(ym) : 'Modelo fixo'} showModelo={isMonth} />
-
+      <TopBar
+        month={ym ? { ym, canNext, onPrev: goPrev, onNext: goNext } : undefined}
+        title={ym ? undefined : 'Modelo fixo'}
+        showModelo={isMonth}
+      />
+      <main className="has-tabbar">
         {error && (
           <div className="banner error" role="alert">
             <span>Não deu para salvar: {error}</span>
@@ -66,17 +86,23 @@ function BoardPage({ mode }: { mode: Mode }) {
           </div>
         )}
 
-        {isMonth ? (
-          <>
-            <h1>Nosso dinheiro do mês</h1>
-            <p className="lede">Quanto entra, quanto sai e o que fazemos com o que sobra.</p>
-          </>
-        ) : (
-          <>
-            <h1>Nosso modelo fixo</h1>
-            <p className="lede">O padrão de todo mês. Mudanças aqui valem para os próximos meses (o mês atual não muda).</p>
-          </>
-        )}
+        <div className="page-head">
+          <h1>{copy.title}</h1>
+          {editable && (
+            <button
+              type="button"
+              className={`pill edit-toggle${editing ? ' on' : ''}`}
+              aria-pressed={editing}
+              aria-keyshortcuts="E"
+              onClick={toggleEdit}
+            >
+              {editing && <span className="edit-icon" aria-hidden="true">✓</span>}
+              {editing ? 'Pronto' : 'Editar'}
+            </button>
+          )}
+        </div>
+        <p className="lede">{copy.lede}</p>
+        <AccountLinks showModelo={isMonth} className="mobile-only" />
 
         {editing && (
           <div className="banner info">
@@ -89,7 +115,7 @@ function BoardPage({ mode }: { mode: Mode }) {
         )}
 
         {/* Anuncia para leitores de tela quando o modo edição liga/desliga */}
-        <p className="sr-only" aria-live="polite">{editing ? 'Modo edição ligado' : 'Modo edição desligado'}</p>
+        {editable && <p className="sr-only" aria-live="polite">{editing ? 'Modo edição ligado' : 'Modo edição desligado'}</p>}
 
         {isLoading && <p className="loading">Carregando…</p>}
         {loadError && !data && (
@@ -99,8 +125,11 @@ function BoardPage({ mode }: { mode: Mode }) {
           </div>
         )}
         {data && (
-          <div key={ym ?? 'modelo'} className="board-fade">
-            <Board data={data} editing={editing} isMonth={isMonth} actions={actions} />
+          <div key={`${ym ?? 'modelo'}-${section}`} className="board-fade">
+            {section === 'mes' && ym && <MonthOverview data={data} ym={ym} />}
+            {section === 'entra-sai' && <EntraSai data={data} editing={editing} isMonth={isMonth} actions={actions} />}
+            {section === 'sobra' && <SobraSection data={data} editing={editing} actions={actions} heading={false} />}
+            {section === 'modelo' && <Board data={data} editing={editing} isMonth={false} actions={actions} />}
           </div>
         )}
 
@@ -111,16 +140,7 @@ function BoardPage({ mode }: { mode: Mode }) {
           </footer>
         )}
       </main>
-
-      <BottomBar
-        ym={ym}
-        backYm={currentYm()}
-        canNext={canNext}
-        onPrev={goPrev}
-        onNext={goNext}
-        editing={editing}
-        onToggleEdit={toggleEdit}
-      />
+      <TabBar />
     </>
   );
 }

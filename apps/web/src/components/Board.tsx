@@ -28,20 +28,25 @@ interface BoardProps {
   actions: BoardActions;
 }
 
-export function Board({ data, editing, isMonth, actions }: BoardProps) {
-  const { people, items, allocations, totals } = data;
-  const byPerson = (kind: Kind, p: Person) => items.filter((i) => i.kind === kind && i.personId === p.id);
+/** Os três números grandes: entra, sai e sobra. */
+export function Summary({ totals }: { totals: BoardData['totals'] }) {
+  return (
+    <div className="summary">
+      <div className="big in"><p>Entra</p><strong><Money cents={totals.entra} /></strong></div>
+      <div className="big out"><p>Sai</p><strong><Money cents={totals.sai} /></strong></div>
+      <div className="big left"><p>Sobra</p><strong><Money cents={totals.sobra} /></strong></div>
+    </div>
+  );
+}
 
+/** O que entra e o que sai, com os cartões do Caio e da Júlia. */
+export function EntraSai({ data, editing, isMonth, actions }: BoardProps) {
+  const { people, items, totals } = data;
+  const byPerson = (kind: Kind, p: Person) => items.filter((i) => i.kind === kind && i.personId === p.id);
   return (
     <>
-      <div className="summary">
-        <div className="big in"><p>Entra</p><strong><Money cents={totals.entra} /></strong></div>
-        <div className="big out"><p>Sai</p><strong><Money cents={totals.sai} /></strong></div>
-        <div className="big left"><p>Sobra</p><strong><Money cents={totals.sobra} /></strong></div>
-      </div>
-
       <section>
-        <h2>1. O que entra</h2>
+        <h2>O que entra</h2>
         <p className="help">O dinheiro que cada um recebe no mês.</p>
         <div className="pair">
           {people.map((p) => (
@@ -61,7 +66,7 @@ export function Board({ data, editing, isMonth, actions }: BoardProps) {
       </section>
 
       <section>
-        <h2>2. O que sai</h2>
+        <h2>O que sai</h2>
         <p className="help">
           As contas e gastos fixos de cada um.{isMonth && ' Marque o quadradinho quando pagar.'}
         </p>
@@ -92,15 +97,32 @@ export function Board({ data, editing, isMonth, actions }: BoardProps) {
           </p>
         )}
       </section>
+    </>
+  );
+}
 
-      <section>
-        <h2>3. O que sobra e para onde vai</h2>
-        <p className="help">
-          Sobram {R(totals.sobra)} ({N(totals.entra)} menos {N(totals.sai)}). Esse valor é dividido assim:
-        </p>
-        <SplitBar allocations={allocations} investir={totals.investir} />
-        <Destinations allocations={allocations} totals={totals} editing={editing} actions={actions} />
-      </section>
+/** O que sobra e para onde vai. */
+export function SobraSection({ data, editing, actions, heading = true }: Omit<BoardProps, 'isMonth'> & { heading?: boolean }) {
+  const { allocations, totals } = data;
+  return (
+    <section className={heading ? undefined : 'first'}>
+      {heading && <h2>O que sobra e para onde vai</h2>}
+      <p className="help">
+        Sobram {R(totals.sobra)} ({N(totals.entra)} menos {N(totals.sai)}). Esse valor é dividido assim:
+      </p>
+      <SplitBar allocations={allocations} investir={totals.investir} />
+      <Destinations allocations={allocations} totals={totals} editing={editing} actions={actions} />
+    </section>
+  );
+}
+
+/** Tudo numa tela só (usado no modelo fixo). */
+export function Board(props: BoardProps) {
+  return (
+    <>
+      <Summary totals={props.data.totals} />
+      <EntraSai {...props} />
+      <SobraSection {...props} />
     </>
   );
 }
@@ -321,7 +343,7 @@ function ItemForm(props: {
 
 /* ---------------- Para onde vai a sobra ---------------- */
 
-function SplitBar({ allocations, investir }: { allocations: Allocation[]; investir: number }) {
+export function SplitBar({ allocations, investir }: { allocations: Allocation[]; investir: number }) {
   const parts = allocations.map((a) => ({ key: a.id, cls: colorClass[a.color], value: Math.max(0, a.amountCents) }));
   parts.push({ key: 'investir', cls: 'k', value: Math.max(0, investir) });
   const aria =

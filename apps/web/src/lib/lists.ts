@@ -3,7 +3,8 @@ import { Achievement, AchievementsPage, api, Page, Shopping, ShoppingItem } from
 
 export const shoppingKey = ['lists', 'shopping'] as const;
 export const doneKey = ['lists', 'shopping', 'done'] as const;
-export const achievementsKey = ['lists', 'achievements'] as const;
+export type AchStatus = 'done' | 'goal';
+export const achievementsKey = (status: AchStatus) => ['lists', 'achievements', status] as const;
 
 const live = { refetchOnWindowFocus: true, refetchInterval: 30_000 } as const;
 
@@ -21,10 +22,11 @@ export function useShoppingDone() {
   });
 }
 
-export function useAchievements() {
+/** "done" = já conquistamos; "goal" = queremos conquistar (metas). */
+export function useAchievements(status: AchStatus) {
   return useInfiniteQuery({
-    queryKey: achievementsKey,
-    queryFn: ({ pageParam }) => api<AchievementsPage>(`/achievements?offset=${pageParam}`),
+    queryKey: achievementsKey(status),
+    queryFn: ({ pageParam }) => api<AchievementsPage>(`/achievements?status=${status}&offset=${pageParam}`),
     initialPageParam: 0,
     getNextPageParam: (last) => last.nextOffset ?? undefined,
     ...live,
@@ -50,11 +52,19 @@ export interface ShoppingPatch {
 export interface NewAchievement {
   title: string;
   amountCents: number | null;
+  achieved?: boolean;
   achievedOn?: string;
   shoppingItemId?: string;
 }
+export interface AchievementPatch {
+  title?: string;
+  amountCents?: number | null;
+  achieved?: boolean;
+  achievedOn?: string;
+}
 
-type Snap = { shopping?: Shopping; done?: InfiniteData<Page<ShoppingItem>>; ach?: InfiniteData<AchievementsPage> };
+type AchData = InfiniteData<AchievementsPage>;
+type Snap = { shopping?: Shopping; done?: InfiniteData<Page<ShoppingItem>>; ach?: AchData; goal?: AchData };
 
 /** Ações das listas, com atualização imediata na tela (e volta atrás se o servidor recusar). */
 export function useListActions(onError: (msg: string) => void) {
@@ -65,14 +75,16 @@ export function useListActions(onError: (msg: string) => void) {
     return {
       shopping: qc.getQueryData<Shopping>(shoppingKey),
       done: qc.getQueryData<InfiniteData<Page<ShoppingItem>>>(doneKey),
-      ach: qc.getQueryData<InfiniteData<AchievementsPage>>(achievementsKey),
+      ach: qc.getQueryData<AchData>(achievementsKey('done')),
+      goal: qc.getQueryData<AchData>(achievementsKey('goal')),
     };
   };
   const common = {
     onError: (e: Error, _v: unknown, snap: Snap | undefined) => {
       if (snap?.shopping) qc.setQueryData(shoppingKey, snap.shopping);
       if (snap?.done) qc.setQueryData(doneKey, snap.done);
-      if (snap?.ach) qc.setQueryData(achievementsKey, snap.ach);
+      if (snap?.ach) qc.setQueryData(achievementsKey('done'), snap.ach);
+      if (snap?.goal) qc.setQueryData(achievementsKey('goal'), snap.goal);
       onError(e.message);
     },
     onSettled: () => qc.invalidateQueries({ queryKey: ['lists'] }),
@@ -162,23 +174,57 @@ export function useListActions(onError: (msg: string) => void) {
     ...common,
   });
 
+  /** Muda os itens de uma lista de conquistas já carregada; `add` entra no topo e ajusta total e soma. */
+  const editAch = (status: AchStatus, fn: (items: Achievement[]) => Achievement[], add?: Achievement) => {
+    const key = achievementsKey(status);
+    const prev = qc.getQueryData<AchData>(key);
+    if (!prev) return;
+    const before = prev.pages.flatMap((p) => p.items);
+    const pages = prev.pages.map((p, i) => ({ ...p, items: i === 0 && add ? [add, ...fn(p.items)] : fn(p.items) }));
+    const after = pages.flatMap((p) => p.items);
+    const sum = (xs: Achievement[]) => xs.reduce((t, a) => t + (a.amountCents ?? 0), 0);
+    const dCount = after.length - before.length;
+    const dCents = sum(after) - sum(before);
+    qc.setQueryData<AchData>(key, { ...prev, pages: pages.map((p) => ({ ...p, total: p.total + dCount, totalCents: p.totalCents + dCents })) });
+  };
+  const findAch = (id: string): Achievement | undefined =>
+    (['goal', 'done'] as const)
+      .flatMap((st) => qc.getQueryData<AchData>(achievementsKey(st))?.pages.flatMap((p) => p.items) ?? [])
+      .find((a) => a.id === id);
+
+  const updateAchievement = useMutation({
+    mutationFn: ({ id, patch }: { id: string; patch: AchievementPatch }) =>
+      api<Achievement>(`/achievements/${id}`, { method: 'PATCH', body: patch }),
+    onMutate: async ({ id, patch }) => {
+      const snap = await snapshot();
+      const item = findAch(id);
+      if (!item) return snap;
+      const from: AchStatus = item.achieved ? 'done' : 'goal';
+      const achieved = patch.achieved ?? item.achieved;
+      const next: Achievement = {
+        ...item,
+        ...patch,
+        achieved,
+        achievedOn: achieved ? (patch.achievedOn ?? item.achievedOn ?? todayIso()) : null,
+      };
+      const to: AchStatus = achieved ? 'done' : 'goal';
+      if (from === to) {
+        editAch(from, (xs) => xs.map((a) => (a.id === id ? next : a)));
+      } else {
+        editAch(from, (xs) => xs.filter((a) => a.id !== id));
+        editAch(to, (xs) => xs, next);
+      }
+      return snap;
+    },
+    ...common,
+  });
+
   const deleteAchievement = useMutation({
     mutationFn: (id: string) => api(`/achievements/${id}`, { method: 'DELETE' }),
     onMutate: async (id) => {
       const snap = await snapshot();
-      const prev = snap.ach;
-      if (prev) {
-        const gone = prev.pages.flatMap((p) => p.items).find((a) => a.id === id);
-        qc.setQueryData<InfiniteData<AchievementsPage>>(achievementsKey, {
-          ...prev,
-          pages: prev.pages.map((p) => ({
-            ...p,
-            items: p.items.filter((a) => a.id !== id),
-            total: p.total - (gone ? 1 : 0),
-            totalCents: p.totalCents - (gone?.amountCents ?? 0),
-          })),
-        });
-      }
+      const item = findAch(id);
+      if (item) editAch(item.achieved ? 'done' : 'goal', (xs) => xs.filter((a) => a.id !== id));
       return snap;
     },
     ...common,
@@ -189,6 +235,7 @@ export function useListActions(onError: (msg: string) => void) {
     updateShopping: (id: string, patch: ShoppingPatch) => updateShopping.mutate({ id, patch }),
     deleteShopping: (id: string) => deleteShopping.mutate(id),
     addAchievement: (v: NewAchievement) => addAchievement.mutateAsync(v),
+    updateAchievement: (id: string, patch: AchievementPatch) => updateAchievement.mutate({ id, patch }),
     deleteAchievement: (id: string) => deleteAchievement.mutate(id),
   };
 }

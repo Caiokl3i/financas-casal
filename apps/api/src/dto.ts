@@ -161,4 +161,33 @@ export class CreateAchievementDto {
   @IsOptional()
   @IsUUID()
   shoppingItemId?: string;
+
+  /** false = meta ("Queremos conquistar"). */
+  @IsOptional()
+  @IsBoolean()
+  achieved?: boolean;
+}
+
+export class UpdateAchievementDto {
+  @IsOptional()
+  @IsString()
+  @MinLength(1, { message: 'Diga o que vocês conquistaram' })
+  @MaxLength(80)
+  @Transform(trim)
+  title?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(MAX_CENTS)
+  amountCents?: number | null;
+
+  @IsOptional()
+  @IsBoolean()
+  achieved?: boolean;
+
+  @IsOptional()
+  @IsISO8601({ strict: true }, { message: 'Data inválida' })
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'Data inválida' })
+  achievedOn?: string;
 }
