@@ -8,6 +8,9 @@
   --blue-soft: #DCE3FF;
   --pink: #FF5CA3;
   --pink-soft: #FFE0EE;
+  /* --blue e --pink seguem as cores das pessoas do espaço (lib/theme.ts); --*-on é o texto sobre elas. */
+  --blue-on: #FFFFFF;
+  --pink-on: #0A0A0A;
   color-scheme: light;
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
@@ -68,8 +71,8 @@ section { margin-top: 56px; }
 .big { padding: 20px 22px 22px; border: 3px solid var(--ink); border-radius: 16px; }
 .big p { margin: 0; font-size: 18px; font-weight: 600; }
 .big strong { display: block; font-size: clamp(34px, 7vw, 44px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin-top: 4px; }
-.big.in  { background: var(--blue); color: #fff; }
-.big.out { background: var(--pink); color: var(--ink); }
+.big.in  { background: var(--blue); color: var(--blue-on); }
+.big.out { background: var(--pink); color: var(--pink-on); }
 .big.left { background: var(--ink); color: var(--paper); }
 
 /* Uma ou duas colunas, uma por pessoa */
@@ -90,8 +93,8 @@ section { margin-top: 56px; }
 
 .total-line { margin: 28px 0 0; font-size: 22px; font-weight: 600; }
 .total-line b { display: inline-block; margin-left: 8px; padding: 2px 12px; border-radius: 999px; font-size: 24px; font-weight: 800; }
-.total-line.in b  { background: var(--blue); color: #fff; }
-.total-line.out b { background: var(--pink); color: var(--ink); }
+.total-line.in b  { background: var(--blue); color: var(--blue-on); }
+.total-line.out b { background: var(--pink); color: var(--pink-on); }
 
 /* Para onde vai a sobra */
 .split { display: flex; height: 56px; border: 3px solid var(--ink); border-radius: 12px; overflow: hidden; margin-bottom: 22px; background: var(--white); }
@@ -403,7 +406,7 @@ main.has-tabbar { padding-bottom: calc(56px + var(--bar-h) + env(safe-area-inset
 /* Compras e conquistas: duas colunas no computador */
 .cols { display: grid; gap: 36px; margin-top: 8px; }
 @media (min-width: 960px) { .cols { grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; } }
-.ok.on.win { background: var(--pink); color: var(--ink); }
+.ok.on.win { background: var(--pink); color: var(--pink-on); }
 
 /* ===== Listas: compras e conquistas ===== */
 .lists { display: grid; gap: 28px; }
@@ -424,13 +427,13 @@ main.has-tabbar { padding-bottom: calc(56px + var(--bar-h) + env(safe-area-inset
   font-size: 15px; font-weight: 800; line-height: 1; cursor: pointer;
   transition: transform .12s var(--ease), background-color .2s var(--ease), color .2s var(--ease);
 }
-.ok:hover { background: var(--blue); color: var(--white); }
-.ok.on { background: var(--blue); color: var(--white); }
+.ok:hover { background: var(--blue); color: var(--blue-on); }
+.ok.on { background: var(--blue); color: var(--blue-on); }
 .ok.on:hover { background: var(--white); color: var(--ink); }
 .ok:active { transform: scale(.94); }
 .ok:focus-visible, .x:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-.total-line.goal b { background: var(--blue); color: #fff; }
-.total-line.win b { background: var(--pink); color: var(--ink); }
+.total-line.goal b { background: var(--blue); color: var(--blue-on); }
+.total-line.win b { background: var(--pink); color: var(--pink-on); }
 .total-line .hint { display: block; margin-top: 6px; font-size: 16px; font-weight: 500; color: var(--muted); }
 .more { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 20px 16px; border-top: 1.5px dashed #C9C7BF; }
 .more .count { font-size: 15px; color: var(--muted); }

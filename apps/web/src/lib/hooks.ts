@@ -33,8 +33,8 @@ export function usePendingInvites(enabled = true) {
 }
 
 /** Todas as pessoas do espaço (para os Ajustes). */
-export function usePeople() {
-  return useQuery({ queryKey: ['people'], queryFn: () => api<Person[]>('/people') });
+export function usePeople(enabled = true) {
+  return useQuery({ queryKey: ['people'], queryFn: () => api<Person[]>('/people'), enabled });
 }
 
 export function useBoard(mode: Mode, paused: boolean) {

@@ -1,6 +1,9 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { useMe, useSession } from './lib/hooks';
+import { useEffect } from 'react';
+import { useMe, usePeople, useSession } from './lib/hooks';
+import { applyTheme } from './lib/theme';
 import { currentYm } from './lib/months';
+import type { PersonColor } from './lib/api';
 import { InvitePage } from './pages/InvitePage';
 import { LoginPage } from './pages/LoginPage';
 import { SetupPage } from './pages/SetupPage';
@@ -14,6 +17,10 @@ export function App() {
   const session = useSession();
   const me = useMe(!!session);
   const { pathname } = useLocation();
+  // Cores da casa seguem as pessoas do espaço (em ordem: quem criou primeiro).
+  const people = usePeople(!!me.data?.space);
+  const colors = (me.data?.space && people.data?.map((p) => p.color).join(',')) || '';
+  useEffect(() => applyTheme(colors ? (colors.split(',') as PersonColor[]) : []), [colors]);
   // O convite cuida sozinho de sessão e espaço: abre com ou sem login.
   if (pathname === '/convite') return <InvitePage />;
   if (session === undefined) return <Loading />;
