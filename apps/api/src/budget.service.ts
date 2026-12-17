@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { activeIn, DestColor, PersonColor } from './common/people';
 import { calcTotals, Kind, Totals } from './common/totals';
 import { unwrap } from './supabase';
 import type { CreateAllocationDto, CreateItemDto, UpdateAllocationDto, UpdateItemDto } from './dto';
@@ -7,7 +8,8 @@ import type { CreateAllocationDto, CreateItemDto, UpdateAllocationDto, UpdateIte
 export interface PersonView {
   id: string;
   name: string;
-  color: 'blue' | 'pink';
+  color: PersonColor;
+  startsOn: string;
 }
 export interface ItemView {
   id: string;
@@ -24,7 +26,7 @@ export interface AllocationView {
   id: string;
   label: string;
   amountCents: number;
-  color: 'pink' | 'blue' | 'ink';
+  color: DestColor;
   position: number;
   updatedAt: string;
   updatedBy: string | null;
@@ -79,7 +81,13 @@ function toAlloc(r: any): AllocationView {
 @Injectable()
 export class BudgetService {
   async people(sb: SupabaseClient): Promise<PersonView[]> {
-    return unwrap(await sb.from('people').select('id, name, color').order('position'));
+    const rows = unwrap(await sb.from('people').select('id, name, color, starts_on').order('position')) as {
+      id: string;
+      name: string;
+      color: PersonColor;
+      starts_on: string;
+    }[];
+    return rows.map((r) => ({ id: r.id, name: r.name, color: r.color, startsOn: r.starts_on }));
   }
 
   /** Abre o mês (cria a partir do modelo na primeira vez). */
@@ -110,7 +118,8 @@ export class BudgetService {
       allocQ = allocQ.eq('month_id', scope.monthId);
     }
 
-    const [people, itemsRes, allocRes] = await Promise.all([this.people(sb), itemsQ, allocQ]);
+    const [allPeople, itemsRes, allocRes] = await Promise.all([this.people(sb), itemsQ, allocQ]);
+    const people = activeIn(allPeople, scope.kind === 'month' ? `${scope.ym}-01` : null);
     const items = (unwrap(itemsRes) as any[]).map(toItem);
     const allocations = (unwrap(allocRes) as any[]).map(toAlloc);
 

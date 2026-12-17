@@ -9,12 +9,13 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { PersonColor } from './common/people';
 import { anonClient, userClient } from './supabase';
 
 export interface Person {
   id: string;
   name: string;
-  color: 'blue' | 'pink';
+  color: PersonColor;
   email: string;
 }
 
@@ -58,12 +59,12 @@ export class AuthGuard implements CanActivate {
     }
 
     const { data, error } = await anonClient().auth.getUser(token);
-    if (error || !data.user?.email) throw new UnauthorizedException('Sessão expirada, entre de novo');
+    if (error || !data.user) throw new UnauthorizedException('Sessão expirada, entre de novo');
 
     const { data: person } = await sb
       .from('people')
       .select('id, name, color, email')
-      .eq('email', data.user.email.toLowerCase())
+      .eq('user_id', data.user.id)
       .maybeSingle();
     if (!person) throw new ForbiddenException('Este usuário não tem acesso');
 
