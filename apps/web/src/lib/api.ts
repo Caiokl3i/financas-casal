@@ -9,6 +9,12 @@ export interface Person {
   name: string;
   color: PersonColor;
 }
+/** Resposta de `GET /me`: quem sou eu e qual é o meu espaço (`space: null` = ainda não montei). */
+export interface MeView {
+  email: string | null;
+  person: Person | null;
+  space: { id: string; kind: 'solo' | 'couple' } | null;
+}
 export interface Item {
   id: string;
   personId: string;

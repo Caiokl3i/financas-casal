@@ -505,3 +505,7 @@ main.has-tabbar { padding-bottom: calc(56px + var(--bar-h) + env(safe-area-inset
     scroll-behavior: auto !important;
   }
 }
+
+/* Montar espaço e Ajustes */
+.field-group { display: grid; gap: 8px; font-weight: 600; }
+.setup .tabs { margin-bottom: 18px; }

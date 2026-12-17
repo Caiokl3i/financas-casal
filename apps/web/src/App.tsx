@@ -1,13 +1,18 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { useSession } from './lib/hooks';
+import { useMe, useSession } from './lib/hooks';
 import { currentYm } from './lib/months';
 import { LoginPage } from './pages/LoginPage';
+import { SetupPage } from './pages/SetupPage';
+import { SettingsPage } from './pages/SettingsPage';
 import { MonthPage, TemplatePage } from './pages/BoardPage';
 import { AchievementsPage, ShoppingPage } from './pages/ListsPage';
 
+const Loading = () => <main><p className="loading">Carregando…</p></main>;
+
 export function App() {
   const session = useSession();
-  if (session === undefined) return <main><p className="loading">Carregando…</p></main>;
+  const me = useMe(!!session);
+  if (session === undefined) return <Loading />;
 
   if (!session) {
     return (
@@ -18,15 +23,38 @@ export function App() {
     );
   }
 
+  if (me.isLoading) return <Loading />;
+  if (me.error || !me.data) {
+    return (
+      <main>
+        <div className="banner error" role="alert"><span>{(me.error as Error | null)?.message ?? 'Não foi possível carregar sua conta.'}</span></div>
+        <p><button className="pill" onClick={() => me.refetch()}>Tentar de novo</button></p>
+      </main>
+    );
+  }
+
+  const space = me.data.space;
+  if (!space) {
+    return (
+      <Routes>
+        <Route path="/montar" element={<SetupPage />} />
+        <Route path="*" element={<Navigate to="/montar" replace />} />
+      </Routes>
+    );
+  }
+
+  const kind = space.kind;
   return (
     <Routes>
-      <Route path="/m/:ym" element={<MonthPage section="mes" />} />
-      <Route path="/m/:ym/entra-sai" element={<MonthPage section="entra-sai" />} />
-      <Route path="/m/:ym/sobra" element={<MonthPage section="sobra" />} />
-      <Route path="/modelo" element={<TemplatePage />} />
-      <Route path="/compras" element={<ShoppingPage />} />
-      <Route path="/conquistas" element={<AchievementsPage />} />
+      <Route path="/m/:ym" element={<MonthPage section="mes" kind={kind} />} />
+      <Route path="/m/:ym/entra-sai" element={<MonthPage section="entra-sai" kind={kind} />} />
+      <Route path="/m/:ym/sobra" element={<MonthPage section="sobra" kind={kind} />} />
+      <Route path="/modelo" element={<TemplatePage kind={kind} />} />
+      <Route path="/compras" element={<ShoppingPage kind={kind} />} />
+      <Route path="/conquistas" element={<AchievementsPage kind={kind} />} />
+      <Route path="/ajustes" element={<SettingsPage me={me.data} />} />
       <Route path="/listas" element={<Navigate to="/compras" replace />} />
+      <Route path="/montar" element={<Navigate to={`/m/${currentYm()}`} replace />} />
       <Route path="*" element={<Navigate to={`/m/${currentYm()}`} replace />} />
     </Routes>
   );

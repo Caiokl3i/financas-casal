@@ -29,11 +29,12 @@ export function MonthSwitcher({ ym, canNext, onPrev, onNext }: MonthNav) {
   );
 }
 
-/** Modelo fixo e Sair: na barra de cima no computador; numa linha abaixo do título no celular. */
+/** Modelo fixo, Ajustes e Sair: na barra de cima no computador; numa linha abaixo do título no celular. */
 export function AccountLinks({ showModelo = true, className = '' }: { showModelo?: boolean; className?: string }) {
   return (
     <div className={`actions ${className}`}>
       {showModelo && <NavLink className="pill" to="/modelo">Modelo fixo</NavLink>}
+      <NavLink className="pill" to="/ajustes">Ajustes</NavLink>
       <button className="pill" onClick={() => supabase.auth.signOut()}>Sair</button>
     </div>
   );

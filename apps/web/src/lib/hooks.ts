@@ -2,20 +2,34 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
-import { api, Allocation, Board, calcTotals, DestColor, Item, Kind } from './api';
+import { api, Allocation, Board, calcTotals, DestColor, Item, Kind, MeView, Person } from './api';
 
 export type Mode = { kind: 'month'; ym: string } | { kind: 'template' };
 
 export const boardKey = (mode: Mode) => (mode.kind === 'month' ? ['board', 'month', mode.ym] : ['board', 'template']);
 
 export function useSession() {
+  const qc = useQueryClient();
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    const { data } = supabase.auth.onAuthStateChange((e, s) => {
+      if (e === 'SIGNED_OUT') qc.clear(); // não deixa dados de uma conta aparecerem na próxima
+      setSession(s);
+    });
     return () => data.subscription.unsubscribe();
-  }, []);
+  }, [qc]);
   return session; // undefined = carregando
+}
+
+/** Quem está logado e o espaço dele. Só roda com sessão (`enabled`). */
+export function useMe(enabled = true) {
+  return useQuery({ queryKey: ['me'], queryFn: () => api<MeView>('/me'), enabled, retry: false });
+}
+
+/** Todas as pessoas do espaço (para os Ajustes). */
+export function usePeople() {
+  return useQuery({ queryKey: ['people'], queryFn: () => api<Person[]>('/people') });
 }
 
 export function useBoard(mode: Mode, paused: boolean) {
