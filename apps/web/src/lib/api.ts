@@ -16,7 +16,17 @@ export interface MeView {
   email: string | null;
   person: Person | null;
   /** `startsOn`: primeiro mês do espaço ("AAAA-MM-01"); use `.slice(0, 7)` para o "AAAA-MM" das rotas. */
-  space: { id: string; kind: 'solo' | 'couple'; startsOn: string } | null;
+  /** `canInvite`: só quem criou o espaço convida e cancela convites. */
+  space: { id: string; kind: 'solo' | 'couple'; startsOn: string; canInvite: boolean } | null;
+}
+/** `GET /invites/info/:token`: o que a página do convite mostra (sem dados financeiros). */
+export type InviteInfo =
+  | { status: 'invalid' }
+  | { status: 'ok'; inviter: string | null; name: string; color: PersonColor; takenColor: PersonColor | null };
+/** `GET /invites`: convites ainda válidos do meu espaço. */
+export interface PendingInvite {
+  personId: string;
+  expiresAt: string;
 }
 export interface Item {
   id: string;

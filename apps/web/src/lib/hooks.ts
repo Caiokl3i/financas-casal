@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './supabase';
-import { api, Allocation, Board, calcTotals, DestColor, Item, Kind, MeView, Person } from './api';
+import { api, Allocation, Board, calcTotals, DestColor, Item, Kind, MeView, PendingInvite, Person } from './api';
 
 export type Mode = { kind: 'month'; ym: string } | { kind: 'template' };
 
@@ -25,6 +25,11 @@ export function useSession() {
 /** Quem está logado e o espaço dele. Só roda com sessão (`enabled`). */
 export function useMe(enabled = true) {
   return useQuery({ queryKey: ['me'], queryFn: () => api<MeView>('/me'), enabled, retry: false });
+}
+
+/** Convites ainda válidos do meu espaço (para os Ajustes). */
+export function usePendingInvites(enabled = true) {
+  return useQuery({ queryKey: ['invites'], queryFn: () => api<PendingInvite[]>('/invites'), enabled });
 }
 
 /** Todas as pessoas do espaço (para os Ajustes). */

@@ -1,6 +1,7 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useMe, useSession } from './lib/hooks';
 import { currentYm } from './lib/months';
+import { InvitePage } from './pages/InvitePage';
 import { LoginPage } from './pages/LoginPage';
 import { SetupPage } from './pages/SetupPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -12,6 +13,15 @@ const Loading = () => <main><p className="loading">Carregando…</p></main>;
 export function App() {
   const session = useSession();
   const me = useMe(!!session);
+  const { pathname } = useLocation();
+  // O convite cuida sozinho de sessão e espaço: abre com ou sem login.
+  if (pathname.startsWith('/convite/')) {
+    return (
+      <Routes>
+        <Route path="/convite/:token" element={<InvitePage />} />
+      </Routes>
+    );
+  }
   if (session === undefined) return <Loading />;
 
   if (!session) {

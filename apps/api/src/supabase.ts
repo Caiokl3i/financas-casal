@@ -37,6 +37,7 @@ export function raise(error: PgError): never {
     '22P02': HttpStatus.BAD_REQUEST,
     '23503': HttpStatus.BAD_REQUEST,
     '23505': HttpStatus.CONFLICT,
+    P0002: HttpStatus.GONE,
     PGRST116: HttpStatus.NOT_FOUND,
   };
   const status = (error.code && map[error.code]) || HttpStatus.INTERNAL_SERVER_ERROR;

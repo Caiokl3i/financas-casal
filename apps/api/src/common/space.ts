@@ -8,10 +8,11 @@ export interface MeView {
    * formato de `PersonView.startsOn` ("AAAA-MM-01"). O site usa os 7 primeiros caracteres
    * ("AAAA-MM") para não deixar abrir meses antes dele.
    */
-  space: { id: string; kind: 'solo' | 'couple'; startsOn: string } | null;
+  space: { id: string; kind: 'solo' | 'couple'; startsOn: string; canInvite: boolean } | null;
 }
 
-type SpaceRow = { id: string; kind: 'solo' | 'couple'; startsOn: string };
+/** `canInvite`: só quem criou o espaço convida e cancela convites. */
+type SpaceRow = { id: string; kind: 'solo' | 'couple'; startsOn: string; canInvite: boolean };
 
 /** Monta a resposta de `GET /me`. O e-mail vem do login, não da tabela de pessoas. */
 export function meView(
@@ -22,6 +23,6 @@ export function meView(
   return {
     email: user.email,
     person: person ? { id: person.id, name: person.name, color: person.color } : null,
-    space: person && space ? { id: space.id, kind: space.kind, startsOn: space.startsOn } : null,
+    space: person && space ? { id: space.id, kind: space.kind, startsOn: space.startsOn, canInvite: space.canInvite } : null,
   };
 }

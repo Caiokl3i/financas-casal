@@ -38,6 +38,17 @@ export class PersonInputDto {
   color: PersonColor;
 }
 
+export class CreateInviteDto {
+  @IsUUID('all', { message: 'Pessoa inválida' })
+  personId: string;
+}
+
+export class AcceptInviteDto extends PersonInputDto {
+  @IsString()
+  @Matches(/^[0-9a-f]{64}$/, { message: 'Esse convite não vale mais. Peça um link novo.' })
+  token: string;
+}
+
 @ValidatorConstraint({ name: 'soloSemParceiro', async: false })
 class SoloSemParceiro implements ValidatorConstraintInterface {
   validate(value: unknown, args: ValidationArguments) {

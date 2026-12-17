@@ -4,13 +4,15 @@ import { Current, Ctx, forgetToken, NoSpace, Public } from './auth';
 import type { PersonColor } from './common/people';
 import { meView } from './common/space';
 import { HttpException, HttpStatus, NotFoundException } from '@nestjs/common';
-import { raise, unwrap } from './supabase';
+import { anonClient, raise, unwrap } from './supabase';
 import {
   CreateAchievementDto,
   CreateAllocationDto,
   CreateItemDto,
   CreateShoppingDto,
   CreateSpaceDto,
+  AcceptInviteDto,
+  CreateInviteDto,
   UpdateAchievementDto,
   UpdateAllocationDto,
   UpdateItemDto,
@@ -43,12 +45,24 @@ export class AppController {
     const person = unwrap(
       await sb.from('people').select('id, name, color').eq('user_id', user.id).maybeSingle(),
     ) as { id: string; name: string; color: PersonColor } | null;
-    const space = person ? unwrap(await sb.from('spaces').select('id, kind').maybeSingle()) as { id: string; kind: 'solo' | 'couple' } | null : null;
+    const space = person
+      ? (unwrap(await sb.from('spaces').select('id, kind, created_by').maybeSingle()) as {
+          id: string;
+          kind: 'solo' | 'couple';
+          created_by: string | null;
+        } | null)
+      : null;
     // Primeiro mês do espaço = a menor starts_on das pessoas (a RLS já limita ao meu espaço).
     const first = space
       ? (unwrap(await sb.from('people').select('starts_on').order('starts_on').limit(1).maybeSingle()) as { starts_on: string } | null)
       : null;
-    return meView(user, person, space && first ? { ...space, startsOn: first.starts_on } : null);
+    return meView(
+      user,
+      person,
+      space && first
+        ? { id: space.id, kind: space.kind, startsOn: first.starts_on, canInvite: space.created_by === user.id }
+        : null,
+    );
   }
 
   /** Monta o espaço (sozinho ou casal) de quem acabou de criar a conta. */
@@ -67,6 +81,47 @@ export class AppController {
     ) as string;
     forgetToken(token);
     return { spaceId };
+  }
+
+  // ---- Convite da outra pessoa (etapa 3) ----
+
+  /** Gera o link de convite. O token só aparece aqui, uma vez. */
+  @Post('invites')
+  @HttpCode(201)
+  async createInvite(@Current() { sb }: Ctx, @Body() dto: CreateInviteDto) {
+    const token = unwrap(await sb.rpc('create_invite', { p_person_id: dto.personId })) as string;
+    return { token };
+  }
+
+  /** Convites ainda válidos do meu espaço. */
+  @Get('invites')
+  async invites(@Current() { sb }: Ctx) {
+    const rows = unwrap(await sb.rpc('pending_invites')) as { person_id: string; expires_at: string }[];
+    return rows.map((r) => ({ personId: r.person_id, expiresAt: r.expires_at }));
+  }
+
+  @Delete('invites/:personId')
+  @HttpCode(204)
+  async revokeInvite(@Current() { sb }: Ctx, @Param('personId', ParseUUIDPipe) personId: string) {
+    unwrap(await sb.rpc('revoke_invite', { p_person_id: personId }));
+  }
+
+  /** O que a página do convite mostra, sem login. */
+  @Public()
+  @Get('invites/info/:token')
+  async inviteInfo(@Param('token') token: string) {
+    if (!/^[0-9a-f]{64}$/.test(token)) return { status: 'invalid' };
+    return unwrap(await anonClient().rpc('invite_info', { p_token: token }));
+  }
+
+  /** Quem foi convidado (já logado, sem espaço) entra na coluna reservada. */
+  @NoSpace()
+  @Post('invites/accept')
+  @HttpCode(201)
+  async acceptInvite(@Current() { sb, token }: Ctx, @Body() dto: AcceptInviteDto) {
+    unwrap(await sb.rpc('accept_invite', { p_token: dto.token, p_name: dto.name, p_color: dto.color }));
+    forgetToken(token);
+    return { ok: true };
   }
 
   @Patch('people/:id')

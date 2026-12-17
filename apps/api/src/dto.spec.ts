@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { describe, expect, it } from 'vitest';
-import { CreateAllocationDto, CreateSpaceDto, UpdatePersonDto } from './dto';
+import { AcceptInviteDto, CreateAllocationDto, CreateInviteDto, CreateSpaceDto, UpdatePersonDto } from './dto';
 
 const errs = async (cls: any, obj: unknown) => (await validate(plainToInstance(cls, obj))).length;
 const me = { name: 'Ana', color: 'blue' };
@@ -39,4 +39,13 @@ describe('UpdatePersonDto', () => {
     expect(await errs(UpdatePersonDto, { name: null })).toBeGreaterThan(0);
     expect(await errs(UpdatePersonDto, { color: null })).toBeGreaterThan(0);
   });
+});
+
+describe('convite', () => {
+  const token = 'ab'.repeat(32);
+  it('aceite válido', async () => expect(await errs(AcceptInviteDto, { token, name: ' Mel ', color: 'green' })).toBe(0));
+  it('token fora do formato é inválido', async () =>
+    expect(await errs(AcceptInviteDto, { token: 'xyz', name: 'Mel', color: 'green' })).toBeGreaterThan(0));
+  it('aceite sem cor é inválido', async () => expect(await errs(AcceptInviteDto, { token, name: 'Mel' })).toBeGreaterThan(0));
+  it('convidar exige uuid', async () => expect(await errs(CreateInviteDto, { personId: 'x' })).toBeGreaterThan(0));
 });
