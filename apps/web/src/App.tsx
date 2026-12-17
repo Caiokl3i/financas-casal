@@ -2,6 +2,7 @@ import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import { useMe, usePeople, useSession } from './lib/hooks';
 import { applyTheme } from './lib/theme';
+import { useAuthHold } from './lib/authHold';
 import { currentYm } from './lib/months';
 import type { PersonColor } from './lib/api';
 import { TabBar } from './components/TabBar';
@@ -25,6 +26,7 @@ const WithTabs = () => (
 
 export function App() {
   const session = useSession();
+  const hold = useAuthHold();
   const me = useMe(!!session);
   const { pathname } = useLocation();
   // Cores da casa seguem as pessoas do espaço (em ordem: quem criou primeiro).
@@ -35,7 +37,7 @@ export function App() {
   if (pathname === '/convite') return <InvitePage />;
   if (session === undefined) return <Loading />;
 
-  if (!session) {
+  if (!session || hold) {
     return (
       <Routes>
         <Route path="/login" element={<LoginPage />} />

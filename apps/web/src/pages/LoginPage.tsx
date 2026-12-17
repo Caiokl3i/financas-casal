@@ -1,7 +1,17 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { authErrorMessage } from '../lib/account';
 import { Logo } from '../components/Logo';
+import { setAuthHold } from '../lib/authHold';
+import { acceptPassword, prefersReducedMotion, rejectPassword } from '../lib/passwordFx';
+
+/** Erros que são culpa da senha: esses jogam a senha fora (animação). */
+const isPasswordError = (err: { code?: string; message?: string }) =>
+  err.code === 'invalid_credentials' || err.code === 'weak_password' ||
+  /invalid login|password should be/i.test(err.message ?? '');
+
+/** O app já apareceu por baixo da animação (sem login e sem "Carregando…"). */
+const appReady = () => !document.querySelector('main.login, .loading');
 
 export function LoginPage() {
   const [tab, setTab] = useState<'login' | 'signup'>('login');
@@ -12,29 +22,62 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const signup = tab === 'signup';
+  const pwRef = useRef<HTMLInputElement>(null);
 
   const switchTab = (t: 'login' | 'signup') => { setTab(t); setError(null); setNotice(null); };
 
+  const animate = !prefersReducedMotion();
+
+  /** Senha recusada: as bolinhas são jogadas fora e a mensagem aparece depois. */
+  const throwOut = async (message: string) => {
+    const input = pwRef.current;
+    if (!animate || !input || !password) {
+      setError(message);
+      return;
+    }
+    await rejectPassword(input, password.length, () => {
+      setPassword('');
+      setPassword2('');
+      setError(message);
+    });
+    input.focus();
+  };
+
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (busy) return;
     setError(null);
     setNotice(null);
-    if (signup) {
-      if (password.length < 8) return setError('A senha precisa ter pelo menos 8 caracteres.');
-      if (password !== password2) return setError('As duas senhas não são iguais.');
-    }
     setBusy(true);
     try {
-      const creds = { email: email.trim().toLowerCase(), password };
       if (signup) {
-        const { data, error } = await supabase.auth.signUp(creds);
-        if (error) setError(authErrorMessage(error));
-        else if (!data.session) setNotice('Confira seu e-mail para confirmar a conta');
+        if (password.length < 8) return await throwOut('A senha precisa ter pelo menos 8 caracteres.');
+        if (password !== password2) return await throwOut('As duas senhas não são iguais.');
+      }
+      // Segura a tela de login até a animação de "deu certo" cobrir a página.
+      if (animate) setAuthHold(true);
+      const creds = { email: email.trim().toLowerCase(), password };
+      const { data, error } = signup
+        ? await supabase.auth.signUp(creds)
+        : await supabase.auth.signInWithPassword(creds);
+      if (error) {
+        setAuthHold(false);
+        if (isPasswordError(error)) await throwOut(authErrorMessage(error));
+        else setError(authErrorMessage(error));
+      } else if (!data.session) {
+        setAuthHold(false);
+        setNotice('Confira seu e-mail para confirmar a conta');
+      } else if (animate && pwRef.current) {
+        await acceptPassword(pwRef.current, password.length, {
+          release: () => setAuthHold(false),
+          ready: appReady,
+        });
+        return; // a tela de login já saiu
       } else {
-        const { error } = await supabase.auth.signInWithPassword(creds);
-        if (error) setError(authErrorMessage(error));
+        setAuthHold(false);
       }
     } catch (err) {
+      setAuthHold(false);
       setError((err as Error).message);
     } finally {
       setBusy(false);
@@ -63,6 +106,7 @@ export function LoginPage() {
             <input
               className="field"
               type="password"
+              ref={pwRef}
               autoComplete={signup ? 'new-password' : 'current-password'}
               required
               value={password}
