@@ -81,6 +81,10 @@ img.logo-dark { display: none !important; }
 [data-theme="dark"] img.logo-light { display: none !important; }
 [data-theme="dark"] img.logo-dark { display: block !important; }
 html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+/* Sem barra de rolagem visível: ela aparecia só nas telas compridas e empurrava o layout
+   (e o trilho de abas) para o lado. A rolagem continua pelo mouse, trackpad, teclado e toque. */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
 *, *::before, *::after { box-sizing: border-box; }
 body {
   margin: 0;
