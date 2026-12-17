@@ -37,6 +37,16 @@ alter table public.shopping_items       add column space_id uuid references publ
 alter table public.achievements         add column space_id uuid references public.spaces(id) on delete cascade;
 
 -- 4) Preenchimento dos dados existentes ---------------------------------------
+-- 4.0) O preenchimento não pode disparar os gatilhos de usuário (auditoria troca
+--      updated_at; sincronização do modelo reescreve meses futuros já editados).
+alter table public.template_items disable trigger user;
+alter table public.template_allocations disable trigger user;
+alter table public.months disable trigger user;
+alter table public.month_items disable trigger user;
+alter table public.month_allocations disable trigger user;
+alter table public.shopping_items disable trigger user;
+alter table public.achievements disable trigger user;
+
 do $$
 declare
   v_space uuid;
@@ -69,6 +79,15 @@ begin
   update public.people set starts_on = v_first;
 end;
 $$;
+
+-- 4.5) Gatilhos de volta.
+alter table public.template_items enable trigger user;
+alter table public.template_allocations enable trigger user;
+alter table public.months enable trigger user;
+alter table public.month_items enable trigger user;
+alter table public.month_allocations enable trigger user;
+alter table public.shopping_items enable trigger user;
+alter table public.achievements enable trigger user;
 
 -- 5) Só agora: obrigatoriedade, defaults, uniques e índices ---------------------
 

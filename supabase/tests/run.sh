@@ -30,9 +30,16 @@ if [ "$#" -gt 0 ]; then ARQS=("$@"); else ARQS=("$AQUI"/*_test.sql); fi
 
 # Esboço + todas as migrações + arquivo de teste, parando no primeiro erro.
 rodar() {
-  local banco="$1" arq="$2" m
+  local banco="$1" arq="$2" m ate nome
+  # Cabeçalho opcional no teste: "-- ate-migracao: 0006" aplica só até essa migração
+  # (o teste aplica as outras sozinho, com \ir ../migrations/...).
+  ate="$(sed -n 's/^-- ate-migracao: *\([0-9]*\).*/\1/p' "$arq" | head -1)"
   psql_ -d "$banco" -f "$AQUI/auth_stub.sql" || return 1
-  for m in "$MIGRACOES"/*.sql; do psql_ -d "$banco" -f "$m" || return 1; done
+  for m in "$MIGRACOES"/*.sql; do
+    nome="$(basename "$m")"
+    if [ -n "$ate" ] && [ "${nome%%_*}" \> "$ate" ]; then break; fi
+    psql_ -d "$banco" -f "$m" || return 1
+  done
   psql_ -d "$banco" -f "$arq" || return 1
 }
 

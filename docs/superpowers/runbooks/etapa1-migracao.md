@@ -132,9 +132,14 @@ totais do modelo, compras, conquistas e a contagem de linhas de cada tabela.
 
 ## Passo 5 — Aplicar 0007 e 0008 no teste
 
+**Antes de aplicar**, faça um teste de armadilha: no site local (versão antiga), abra o **mês seguinte ao atual**
+e **edite o valor de um item** (por exemplo, mude a Gasolina para um valor diferente do modelo). Rode a conferência
+**depois** dessa edição e guarde como `antes.txt` (refaça o Passo 4 se já tinha guardado). Assim, se a migração
+sobrescrevesse meses futuros já editados, a conferência acusaria a diferença.
+
 1. SQL Editor do teste: cole e rode `0007_spaces.sql`. Tem de terminar em *Success* (sem erro).
 2. Logo em seguida, cole e rode `0008_space_months.sql`.
-3. Rode a conferência de novo, guardando em **`depois.txt`**, e compare:
+3. Rode a conferência de novo (a edição do mês seguinte tem de continuar lá), guardando em **`depois.txt`**, e compare:
    ```bash
    psql "<string do teste>" -At -F '|' -f supabase/tests/conferencia.sql > depois.txt
    diff antes.txt depois.txt && echo IDENTICO
@@ -167,8 +172,20 @@ Se algum item falhar, **pare** e avise antes de mexer em produção.
 
 ## Passo 7 — Produção (Finance-lovers) — só com o "pode ir" do Caio
 
-Escolha um horário calmo. Tenha à mão: este roteiro, `conferencia.sql`, o rollback e o botão de deploy da API.
-Opcional, mas recomendado: *Database → Backups* (ou um `pg_dump` completo) antes de começar.
+Escolha um horário calmo. Tenha à mão: este roteiro, `conferencia.sql`, o backup, o rollback e o botão de deploy da API.
+
+**Backup obrigatório (não pule):** o plano gratuito do Supabase **não tem backup automático**, e o script de
+rollback **não recupera dados sobrescritos** (ele só desfaz regras e funções). Antes do passo 2, faça um `pg_dump`
+completo do `public` (estrutura + dados), com a string do *Session pooler* de produção (veja o Passo 3.1):
+
+```bash
+pg_dump "postgresql://postgres.<ref>:<SENHA>@aws-0-<regiao>.pooler.supabase.com:5432/postgres" \
+  --schema=public --no-owner --no-privileges --file=backup-producao-antes-etapa1.sql
+ls -l backup-producao-antes-etapa1.sql   # tem de ter tamanho maior que zero
+```
+
+O `auth` (contas e senhas) o Supabase já preserva e a migração não o altera; por isso fica fora do backup.
+Guarde o arquivo fora do git. **Só siga para o passo 2 com o backup feito e conferido.**
 
 1. **Antes:** SQL Editor de produção (ou `psql -At -F '|' -f supabase/tests/conferencia.sql` com a string de produção) → rode `conferencia.sql` e guarde como `prod-antes.txt`.
 2. **Aplicar:** cole e rode `0007_spaces.sql`; **imediatamente** cole e rode `0008_space_months.sql`. As duas têm de dar *Success*.
