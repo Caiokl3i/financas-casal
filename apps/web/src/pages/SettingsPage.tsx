@@ -176,9 +176,9 @@ function InviteBox({ person }: { person: Person }) {
 }
 
 const APPEARANCES: { value: Appearance; label: string }[] = [
-  { value: 'auto', label: 'Automático' },
   { value: 'light', label: 'Claro' },
   { value: 'dark', label: 'Escuro' },
+  { value: 'auto', label: 'Automático' },
 ];
 
 /** Claro, escuro ou igual ao sistema. Vale só para este aparelho. */

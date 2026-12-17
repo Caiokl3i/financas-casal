@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-/** Aparência escolhida em Ajustes. "auto" segue o sistema. Fica salva neste aparelho. */
+/** Aparência escolhida em Ajustes. O padrão é o claro; "auto" segue o sistema. Fica salva neste aparelho. */
 export type Appearance = 'auto' | 'light' | 'dark';
 const KEY = 'caju:tema';
 const BG = { light: '#F4F3EE', dark: '#080D18' } as const;
@@ -9,9 +9,9 @@ const listeners = new Set<() => void>();
 function read(): Appearance {
   try {
     const v = localStorage.getItem(KEY);
-    return v === 'light' || v === 'dark' ? v : 'auto';
+    return v === 'auto' || v === 'dark' ? v : 'light';
   } catch {
-    return 'auto';
+    return 'light';
   }
 }
 let current = read();
@@ -36,7 +36,7 @@ export function getAppearance(): Appearance {
 export function setAppearance(a: Appearance) {
   current = a;
   try {
-    if (a === 'auto') localStorage.removeItem(KEY);
+    if (a === 'light') localStorage.removeItem(KEY);
     else localStorage.setItem(KEY, a);
   } catch {
     /* modo privado: vale só nesta aba */
@@ -59,5 +59,5 @@ function subscribe(l: () => void) {
 }
 
 export function useAppearance(): Appearance {
-  return useSyncExternalStore(subscribe, getAppearance, () => 'auto');
+  return useSyncExternalStore(subscribe, getAppearance, () => 'light');
 }
