@@ -131,7 +131,11 @@ Numa migração só, dentro de uma transação:
 5. Converter as cores atuais para a nova paleta (azul → azul, rosa → rosa).
 6. Trocar as regras de acesso pelas novas.
 
-**Teste obrigatório antes de produção:** rodar a migração numa cópia do banco (branch do Supabase ou projeto de teste) e conferir que os totais de alguns meses, as compras e as conquistas continuam idênticos, e que um terceiro usuário de teste não enxerga nada disso.
+**Teste obrigatório antes de produção (decidido com o Caio):** num **projeto Supabase gratuito separado**, só para teste:
+1. aplicar as migrações `0001`–`0006`;
+2. criar as contas de teste nos e-mails do Caio e da Júlia (pela `first_access`, que ainda existe nesse ponto);
+3. copiar os dados atuais de produção (exportados em SQL, sem `auth.users`);
+4. rodar a migração nova e conferir que os totais de alguns meses, as compras e as conquistas continuam idênticos, e que um terceiro usuário de teste não enxerga nada disso.
 
 ## 8. Telas e API afetadas
 
