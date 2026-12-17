@@ -44,6 +44,8 @@ supabase/migrations/0003_seed.sql   Caio, Júlia e os valores do artefato
 supabase/migrations/0004_template_sync.sql  mudanças no modelo valem para os meses futuros
 supabase/migrations/0005_lists.sql  lista de compras (shopping_items) e conquistas (achievements)
 supabase/migrations/0006_goals.sql  metas em conquistas (achievements.achieved = false)
+supabase/migrations/0007_spaces.sql  espaços: cada dado pertence a um espaço; RLS só o próprio espaço; pessoa ligada ao usuário (user_id)
+supabase/migrations/0008_space_months.sql  mês e modelo fixo por espaço, respeitando o mês de início (starts_on) de cada pessoa
 apps/api/src/main.ts                entrada (Vercel preset NestJS)
 apps/api/src/auth.ts                AuthGuard (valida token no Supabase e confere `people`)
 apps/api/src/supabase.ts            clientes supabase-js e conversão de erros
@@ -66,7 +68,7 @@ Variáveis de ambiente (todas públicas):
 
 Rodar localmente: `cd apps/api && npm i && npm run build && node --env-file=.env dist/main.js` e `cd apps/web && npm i && npm run dev` (copiar os `.env.example`). Testes: `npm test` em cada app; banco: `bash supabase/tests/run.sh` (Postgres 16 local temporário).
 
-Migrações: aplicadas no projeto Supabase **Finance-lovers** (`pynxfpvelswhzdudfuhb`); para recriar em outro projeto, rodar os SQL de `supabase/migrations` em ordem no SQL Editor.
+Migrações: aplicadas no projeto Supabase **Finance-lovers** (`pynxfpvelswhzdudfuhb`), até a 0008 (0007 e 0008 aplicadas juntas em 17/12/2026, depois de ensaio no projeto `caju-teste`, conforme `docs/superpowers/runbooks/etapa1-migracao.md`); para recriar em outro projeto, rodar os SQL de `supabase/migrations` em ordem no SQL Editor.
 
 ---
 
