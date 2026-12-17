@@ -1,6 +1,6 @@
 # CaJu para qualquer pessoa: espaços "sozinho" e "casal" — design
 
-Data: 2026-12-16 · Status: aguardando aprovação
+Data: 2026-12-16 · Status: aguardando aprovação final
 
 ## 1. Intenção e o porquê
 
@@ -58,7 +58,7 @@ O Caio escolheu **A**, porque o produto guarda dinheiro de terceiros e a seguran
 ## 5. O que foi decidido (com o Caio)
 
 ### 5.1 Cadastro de quem cria o espaço
-1. Tela "Criar conta": e-mail e senha. Cadastro normal do Supabase, com **e-mail de confirmação** (o envio padrão do Supabase basta para poucos amigos).
+1. Tela "Criar conta": e-mail e senha. Cadastro normal do Supabase, **sem e-mail de confirmação por enquanto** (decidido com o Caio: desligar "Confirm email" no painel do Supabase). A pessoa cria a conta e já entra. Risco aceito: e-mail digitado errado não recupera a senha. **Antes de vender:** configurar envio próprio (Resend ou similar, com domínio) e religar a confirmação.
 2. Depois de confirmar e entrar, a pessoa cai na tela **"Montar meu espaço"**:
    - escolhe **Sozinho** ou **Casal**;
    - informa o próprio nome e a própria cor;
