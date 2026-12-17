@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { describe, expect, it } from 'vitest';
-import { CreateAllocationDto, CreateSpaceDto } from './dto';
+import { CreateAllocationDto, CreateSpaceDto, UpdatePersonDto } from './dto';
 
 const errs = async (cls: any, obj: unknown) => (await validate(plainToInstance(cls, obj))).length;
 const me = { name: 'Ana', color: 'blue' };
@@ -27,4 +27,16 @@ describe('CreateAllocationDto', () => {
     expect(await errs(CreateAllocationDto, { label: 'X', amountCents: 1, color })).toBe(0));
   it('recusa cor fora da paleta', async () =>
     expect(await errs(CreateAllocationDto, { label: 'X', amountCents: 1, color: 'red' })).toBeGreaterThan(0));
+});
+
+describe('UpdatePersonDto', () => {
+  it('aceita só nome, só cor ou nada', async () => {
+    expect(await errs(UpdatePersonDto, { name: 'Ana' })).toBe(0);
+    expect(await errs(UpdatePersonDto, { color: 'pink' })).toBe(0);
+    expect(await errs(UpdatePersonDto, {})).toBe(0);
+  });
+  it('recusa nome ou cor nulos (não viram 500 no banco)', async () => {
+    expect(await errs(UpdatePersonDto, { name: null })).toBeGreaterThan(0);
+    expect(await errs(UpdatePersonDto, { color: null })).toBeGreaterThan(0);
+  });
 });

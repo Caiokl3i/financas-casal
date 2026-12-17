@@ -20,14 +20,20 @@ function sectionCopy(kind: SpaceKind): Record<MonthSection | 'modelo', { title: 
   };
 }
 
-export function MonthPage({ section, kind = 'couple' }: { section: MonthSection; kind?: SpaceKind }) {
+/** `firstYm` (AAAA-MM): primeiro mês do espaço, vindo de `GET /me` (sem pedido extra). */
+export function MonthPage({ section, kind = 'couple', firstYm }: { section: MonthSection; kind?: SpaceKind; firstYm?: string }) {
   const { ym } = useParams();
   if (!isValidYm(ym) || ym > maxYm()) return <Navigate to={`/m/${currentYm()}`} replace />;
-  return <BoardPage mode={{ kind: 'month', ym }} section={section} kind={kind} />;
+  // Antes do primeiro mês ninguém do espaço existe: volta para o primeiro (mantendo a aba).
+  if (firstYm && ym < firstYm) {
+    const sub = section === 'mes' ? '' : `/${section}`;
+    return <Navigate to={`/m/${firstYm}${sub}`} replace />;
+  }
+  return <BoardPage mode={{ kind: 'month', ym }} section={section} kind={kind} firstYm={firstYm} />;
 }
 
-export function TemplatePage({ kind = 'couple' }: { kind?: SpaceKind }) {
-  return <BoardPage mode={{ kind: 'template' }} section="modelo" kind={kind} />;
+export function TemplatePage({ kind = 'couple', firstYm }: { kind?: SpaceKind; firstYm?: string }) {
+  return <BoardPage mode={{ kind: 'template' }} section="modelo" kind={kind} firstYm={firstYm} />;
 }
 
 /** Não dispara atalho enquanto a pessoa digita num campo. */
@@ -36,7 +42,7 @@ export function isTyping(target: EventTarget | null) {
   return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
 }
 
-function BoardPage({ mode, section, kind }: { mode: Mode; section: MonthSection | 'modelo'; kind: SpaceKind }) {
+function BoardPage({ mode, section, kind, firstYm }: { mode: Mode; section: MonthSection | 'modelo'; kind: SpaceKind; firstYm?: string }) {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const onError = useCallback((msg: string) => setError(msg), []);
@@ -54,7 +60,8 @@ function BoardPage({ mode, section, kind }: { mode: Mode; section: MonthSection 
 
   const sub = section === 'mes' || section === 'modelo' ? '' : `/${section}`;
   const canNext = !!ym && addMonths(ym, 1) <= maxYm();
-  const goPrev = useCallback(() => ym && navigate(`/m/${addMonths(ym, -1)}${sub}`), [ym, sub, navigate]);
+  const canPrev = !!ym && (!firstYm || addMonths(ym, -1) >= firstYm);
+  const goPrev = useCallback(() => ym && canPrev && navigate(`/m/${addMonths(ym, -1)}${sub}`), [ym, sub, canPrev, navigate]);
   const goNext = useCallback(() => ym && canNext && navigate(`/m/${addMonths(ym, 1)}${sub}`), [ym, sub, canNext, navigate]);
   const toggleEdit = useCallback(() => setEditing((e) => !e), []);
 
@@ -78,7 +85,7 @@ function BoardPage({ mode, section, kind }: { mode: Mode; section: MonthSection 
   return (
     <>
       <TopBar
-        month={ym ? { ym, canNext, onPrev: goPrev, onNext: goNext } : undefined}
+        month={ym ? { ym, canPrev, canNext, onPrev: goPrev, onNext: goNext } : undefined}
         title={ym ? undefined : 'Modelo fixo'}
         showModelo={isMonth}
       />
@@ -131,9 +138,9 @@ function BoardPage({ mode, section, kind }: { mode: Mode; section: MonthSection 
         {data && (
           <div key={`${ym ?? 'modelo'}-${section}`} className="board-fade">
             {section === 'mes' && ym && <MonthOverview data={data} ym={ym} />}
-            {section === 'entra-sai' && <EntraSai kind={kind} data={data} editing={editing} isMonth={isMonth} actions={actions} />}
+            {section === 'entra-sai' && <EntraSai kind={kind} firstYm={firstYm} data={data} editing={editing} isMonth={isMonth} actions={actions} />}
             {section === 'sobra' && <SobraSection data={data} editing={editing} actions={actions} heading={false} />}
-            {section === 'modelo' && <Board kind={kind} data={data} editing={editing} isMonth={false} actions={actions} />}
+            {section === 'modelo' && <Board kind={kind} firstYm={firstYm} data={data} editing={editing} isMonth={false} actions={actions} />}
           </div>
         )}
 

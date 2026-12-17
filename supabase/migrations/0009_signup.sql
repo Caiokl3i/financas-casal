@@ -14,12 +14,14 @@ drop function public.first_access(text, text);
 drop trigger link_person_on_signup on auth.users;
 drop function public.link_person_on_signup();
 
--- 2) Pessoas: e-mail opcional, nome de 1 a 40 letras -------------------------------
+-- 2) Pessoas: e-mail opcional, nome de 1 a 40 letras sem espaços nas pontas -------------------------------
 -- O e-mail continua único e em minúsculas (a API da etapa 1 ainda o lê).
 alter table public.people alter column email drop not null;
 
+-- O nome já vem sem espaços nas pontas (create_space e a API tiram); o check exige
+-- isso, senão um update direto poderia passar de 40 letras com espaços de enchimento.
 alter table public.people
-  add constraint people_name_length check (char_length(btrim(name)) between 1 and 40) not valid;
+  add constraint people_name_length check (name = btrim(name) and char_length(name) between 1 and 40) not valid;
 alter table public.people validate constraint people_name_length;
 
 -- 3) Montar o espaço ----------------------------------------------------------------

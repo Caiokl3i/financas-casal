@@ -44,12 +44,13 @@ export function App() {
   }
 
   const kind = space.kind;
+  const firstYm = space.startsOn.slice(0, 7);
   return (
     <Routes>
-      <Route path="/m/:ym" element={<MonthPage section="mes" kind={kind} />} />
-      <Route path="/m/:ym/entra-sai" element={<MonthPage section="entra-sai" kind={kind} />} />
-      <Route path="/m/:ym/sobra" element={<MonthPage section="sobra" kind={kind} />} />
-      <Route path="/modelo" element={<TemplatePage kind={kind} />} />
+      <Route path="/m/:ym" element={<MonthPage section="mes" kind={kind} firstYm={firstYm} />} />
+      <Route path="/m/:ym/entra-sai" element={<MonthPage section="entra-sai" kind={kind} firstYm={firstYm} />} />
+      <Route path="/m/:ym/sobra" element={<MonthPage section="sobra" kind={kind} firstYm={firstYm} />} />
+      <Route path="/modelo" element={<TemplatePage kind={kind} firstYm={firstYm} />} />
       <Route path="/compras" element={<ShoppingPage kind={kind} />} />
       <Route path="/conquistas" element={<AchievementsPage kind={kind} />} />
       <Route path="/ajustes" element={<SettingsPage me={me.data} />} />

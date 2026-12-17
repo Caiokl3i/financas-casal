@@ -389,5 +389,107 @@ end;
 $$;
 drop table public.tabela_nova_teste;
 
+-- q) Nome sem espaços nas pontas: update direto com enchimento ou espaço no começo
+--    é recusado pelo check (e create_space guarda o nome já aparado).
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000b1b1"}';
+do $$
+begin
+  begin
+    update public.people set name = 'Cris' || repeat(' ', 50000) where user_id = auth.uid();
+    raise exception 'q) nome com enchimento deveria ter falhado';
+  exception when check_violation then null;
+  end;
+  begin
+    update public.people set name = ' Bia' where user_id = auth.uid();
+    raise exception 'q) nome com espaço no começo deveria ter falhado';
+  exception when check_violation then null;
+  end;
+  update public.people set name = 'Bia B' where user_id = auth.uid();
+end;
+$$;
+commit;
+
+-- r) create_space apara os nomes
+do $$ begin
+  if exists (select 1 from public.people where name <> btrim(name)) then
+    raise exception 'r) há nome com espaço nas pontas';
+  end if;
+end $$;
+
+-- s) Esquema FINAL: quem tem token mas não tem espaço não vê nada; quem tem um
+--    espaço solo vê só as próprias linhas (10_spaces está fixado na 0008).
+--    Os espaços da Bia e do Edu (e o antigo) são os "de fora" que não podem vazar.
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-0000000050a0', 'sem-espaco@example.com'),
+  ('00000000-0000-0000-0000-0000000050b0', 'solo@example.com');
+
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000050b0"}';
+do $$
+declare
+  v_space  uuid := public.create_space('solo', 'Solo', 'blue');
+  v_person uuid;
+begin
+  select id into v_person from public.people where space_id = v_space;
+  insert into public.template_items (person_id, kind, description, amount_cents, position)
+    values (v_person, 'income', 'Salário', 100000, 0);
+  insert into public.template_allocations (label, amount_cents, color) values ('Reserva', 1000, 'blue');
+  perform public.ensure_month(public.current_ref_month());
+  insert into public.shopping_items (label, position) values ('Item', 0);
+  insert into public.achievements (title) values ('Meta');
+end;
+$$;
+commit;
+
+-- sem espaço: 0 linhas em cada tabela
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000050a0"}';
+do $$
+declare
+  v_tab text;
+  v_n int;
+begin
+  foreach v_tab in array array['people','spaces','months','month_items','month_allocations',
+                               'template_items','template_allocations','shopping_items','achievements'] loop
+    execute format('select count(*) from public.%I', v_tab) into v_n;
+    if v_n <> 0 then raise exception 's) sem espaço vê % linhas em %', v_n, v_tab; end if;
+  end loop;
+end;
+$$;
+commit;
+
+-- com espaço solo: só as linhas do próprio espaço
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000050b0"}';
+do $$
+declare
+  v_tab text;
+  v_total int;
+  v_own int;
+  v_space uuid := public.current_space_id();
+  v_col text;
+begin
+  if v_space is null then raise exception 's) solo sem espaço'; end if;
+  foreach v_tab in array array['people','spaces','months','month_items','month_allocations',
+                               'template_items','template_allocations','shopping_items','achievements'] loop
+    v_col := case when v_tab = 'spaces' then 'id' else 'space_id' end;
+    execute format('select count(*) from public.%I', v_tab) into v_total;
+    execute format('select count(*) from public.%I where %I = $1', v_tab, v_col) into v_own using v_space;
+    if v_total <> v_own then raise exception 's) solo vê % linhas em %, só % são dele', v_total, v_tab, v_own; end if;
+  end loop;
+  -- e vê de fato os próprios dados nas tabelas que ele preencheu
+  foreach v_tab in array array['people','spaces','months','template_items','shopping_items','achievements'] loop
+    execute format('select count(*) from public.%I', v_tab) into v_total;
+    if v_total = 0 then raise exception 's) solo não vê as próprias linhas em %', v_tab; end if;
+  end loop;
+end;
+$$;
+commit;
+
 -- A conferência de RLS também passa depois da 0009 (com a política nova).
 \ir conferencia_rls.sql

@@ -66,14 +66,15 @@ export class CreateSpaceDto {
 }
 
 export class UpdatePersonDto {
-  @IsOptional()
+  // ValidateIf (e não IsOptional): IsOptional também pula o null, que cairia no banco como 500.
+  @ValidateIf((_, v) => v !== undefined)
   @IsString()
   @MinLength(1, { message: 'Nome precisa ter de 1 a 40 letras' })
   @MaxLength(40, { message: 'Nome precisa ter de 1 a 40 letras' })
   @Transform(trim)
   name?: string;
 
-  @IsOptional()
+  @ValidateIf((_, v) => v !== undefined)
   @IsIn(PERSON_COLORS, { message: 'Escolha uma cor' })
   color?: PersonColor;
 }

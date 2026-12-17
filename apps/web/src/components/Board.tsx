@@ -3,6 +3,7 @@ import type { Allocation, Board as BoardData, DestColor, Item, Kind, Person } fr
 import { copy, type SpaceKind } from '../lib/copy';
 import type { BoardActions } from '../lib/hooks';
 import { centsToInput, formatBRL, parseBRL } from '../lib/money';
+import { monthLabel } from '../lib/months';
 import { PALETTE, PERSON_COLORS } from '../lib/palette';
 import { prefersReducedMotion, useAnimatedNumber } from '../lib/useAnimatedNumber';
 
@@ -26,6 +27,8 @@ const DEST_COLORS: DestColor[] = [...PERSON_COLORS, 'ink'];
 
 interface BoardProps {
   kind?: SpaceKind;
+  /** Primeiro mês do espaço (AAAA-MM), usado no aviso de mês sem pessoas. */
+  firstYm?: string;
   data: BoardData;
   editing: boolean;
   isMonth: boolean;
@@ -44,12 +47,24 @@ export function Summary({ totals }: { totals: BoardData['totals'] }) {
 }
 
 /** O que entra e o que sai, com um cartão por pessoa. */
-export function EntraSai({ data, editing, isMonth, actions, kind = 'couple' }: BoardProps) {
+export function EntraSai({ data, editing, isMonth, actions, kind = 'couple', firstYm }: BoardProps) {
   const c = copy(kind);
   const { people, items, totals } = data;
-  const solo = people.length === 1;
+  const solo = people.length <= 1;
   const pairClass = solo ? 'pair solo' : 'pair';
   const byPerson = (kind: Kind, p: Person) => items.filter((i) => i.kind === kind && i.personId === p.id);
+  // Defesa: mês antes de qualquer pessoa começar (não deveria abrir) não mostra colunas vazias.
+  if (people.length === 0) {
+    return (
+      <section>
+        <p className="help">
+          {firstYm
+            ? `O espaço começa em ${monthLabel(firstYm)}. Abra esse mês para ver as entradas e as contas.`
+            : 'Ainda não há ninguém neste mês. Volte para um mês mais recente.'}
+        </p>
+      </section>
+    );
+  }
   return (
     <>
       <section>

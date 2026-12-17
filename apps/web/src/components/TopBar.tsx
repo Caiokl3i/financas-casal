@@ -6,16 +6,17 @@ import { monthLabel, monthShort } from '../lib/months';
 
 export interface MonthNav {
   ym: string;
+  canPrev: boolean;
   canNext: boolean;
   onPrev: () => void;
   onNext: () => void;
 }
 
 /** ‹ Dez 2026 › — botões redondos e a pílula do mês. */
-export function MonthSwitcher({ ym, canNext, onPrev, onNext }: MonthNav) {
+export function MonthSwitcher({ ym, canPrev, canNext, onPrev, onNext }: MonthNav) {
   return (
     <div className="switcher" role="group" aria-label="Trocar de mês">
-      <button type="button" className="round" aria-label="Mês anterior" aria-keyshortcuts="ArrowLeft" onClick={onPrev}>
+      <button type="button" className="round" aria-label="Mês anterior" aria-keyshortcuts="ArrowLeft" disabled={!canPrev} onClick={onPrev}>
         <ChevronLeft aria-hidden="true" strokeWidth={3} />
       </button>
       <span className="month-pill" aria-live="polite">

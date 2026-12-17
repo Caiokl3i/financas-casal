@@ -51,8 +51,13 @@ export function SetupPage() {
       await enter('Não foi possível montar o espaço. Tente de novo.');
     } catch (err) {
       // 409: o espaço já foi criado (clique duplo); segue para ele se o servidor confirmar.
-      if (err instanceof ApiError && err.status === 409) await enter(err.message);
-      else setError((err as Error).message);
+      if (err instanceof ApiError && err.status === 409) {
+        try {
+          await enter(err.message);
+        } catch (e2) {
+          setError((e2 as Error).message);
+        }
+      } else setError((err as Error).message);
     } finally {
       setBusy(false);
     }

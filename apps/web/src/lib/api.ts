@@ -15,7 +15,8 @@ export interface Person {
 export interface MeView {
   email: string | null;
   person: Person | null;
-  space: { id: string; kind: 'solo' | 'couple' } | null;
+  /** `startsOn`: primeiro mês do espaço ("AAAA-MM-01"); use `.slice(0, 7)` para o "AAAA-MM" das rotas. */
+  space: { id: string; kind: 'solo' | 'couple'; startsOn: string } | null;
 }
 export interface Item {
   id: string;

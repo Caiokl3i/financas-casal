@@ -43,8 +43,12 @@ export class AppController {
     const person = unwrap(
       await sb.from('people').select('id, name, color').eq('user_id', user.id).maybeSingle(),
     ) as { id: string; name: string; color: PersonColor } | null;
-    const space = person ? unwrap(await sb.from('spaces').select('id, kind').maybeSingle()) : null;
-    return meView(user, person, space as { id: string; kind: 'solo' | 'couple' } | null);
+    const space = person ? unwrap(await sb.from('spaces').select('id, kind').maybeSingle()) as { id: string; kind: 'solo' | 'couple' } | null : null;
+    // Primeiro mês do espaço = a menor starts_on das pessoas (a RLS já limita ao meu espaço).
+    const first = space
+      ? (unwrap(await sb.from('people').select('starts_on').order('starts_on').limit(1).maybeSingle()) as { starts_on: string } | null)
+      : null;
+    return meView(user, person, space && first ? { ...space, startsOn: first.starts_on } : null);
   }
 
   /** Monta o espaço (sozinho ou casal) de quem acabou de criar a conta. */
