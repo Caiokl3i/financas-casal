@@ -1,5 +1,8 @@
 -- Reversão das migrações 0007 e 0008 (etapa 1 — espaços).
 --
+-- ATENÇÃO: se a 0009 (cadastro aberto, etapa 2) já foi aplicada, ela tem de ser
+-- revertida ANTES desta reversão; este arquivo supõe um banco só até a 0008.
+--
 -- SÓ É VÁLIDA logo depois de aplicar 0007/0008 em produção, antes de existir
 -- qualquer outro espaço: na etapa 1 só existe o espaço do Caio e da Júlia.
 -- Se outro espaço já tiver aberto um mês igual a um mês do casal, o passo que

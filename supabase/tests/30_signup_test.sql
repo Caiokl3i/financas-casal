@@ -50,7 +50,7 @@ begin
   if not exists (select 1 from public.people
                   where name = 'Bia' and color = 'green' and position = 0 and space_id = v_space
                     and user_id = '00000000-0000-0000-0000-00000000b1b1'
-                    and email = 'bia@example.com'
+                    and email is null
                     and starts_on = public.current_ref_month()) then
     raise exception 'a) pessoa da Bia errada';
   end if;
@@ -83,7 +83,7 @@ do $$ begin
 end $$;
 
 -- c, d, e, f) Edu --------------------------------------------------------------
--- Claims sem e-mail: a pessoa fica com email nulo.
+-- Claims sem e-mail (o create_space nunca grava e-mail).
 begin;
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000e1e1"}';
@@ -122,6 +122,24 @@ begin
   exception when invalid_parameter_value then
     if sqlerrm <> 'Nome precisa ter de 1 a 40 letras' then
       raise exception 'd2) mensagem errada: %', sqlerrm;
+    end if;
+  end;
+
+  -- d3) sem cor (a própria, ou a do parceiro no casal)
+  begin
+    perform public.create_space('solo', 'Edu', null);
+    raise exception 'd3) sem cor deveria ter falhado';
+  exception when invalid_parameter_value then
+    if sqlerrm <> 'Escolha uma cor' then
+      raise exception 'd3) mensagem errada: %', sqlerrm;
+    end if;
+  end;
+  begin
+    perform public.create_space('couple', 'Edu', 'blue', 'Fê', null);
+    raise exception 'd4) parceiro sem cor deveria ter falhado';
+  exception when invalid_parameter_value then
+    if sqlerrm <> 'Escolha uma cor' then
+      raise exception 'd4) mensagem errada: %', sqlerrm;
     end if;
   end;
 
@@ -319,6 +337,57 @@ $$;
 commit;
 
 select 'signup OK' as resultado;
+
+-- o) E-mail do login igual ao de uma pessoa antiga sem conta: monta o espaço mesmo
+--    assim (o create_space não grava e-mail, então não esbarra no unique).
+insert into public.spaces (id, kind) values ('00000000-0000-0000-0000-00000000005b', 'solo');
+insert into public.people (name, color, email, position, space_id, starts_on)
+values ('Antiga', 'pink', 'gil@example.com', 0, '00000000-0000-0000-0000-00000000005b', '2026-12-01');
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000a1a1', 'gil@example.com');
+
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000a1a1","email":"Gil@Example.com"}';
+do $$
+declare v_space uuid;
+begin
+  v_space := public.create_space('solo', 'Gil', 'blue');
+  if not exists (select 1 from public.people
+                  where space_id = v_space and user_id = '00000000-0000-0000-0000-00000000a1a1'
+                    and email is null) then
+    raise exception 'o) pessoa do Gil errada';
+  end if;
+end;
+$$;
+commit;
+
+do $$ begin
+  if (select user_id from public.people where email = 'gil@example.com') is not null then
+    raise exception 'o) a pessoa antiga não deveria ter sido ligada';
+  end if;
+end $$;
+
+-- p) Sem TRUNCATE, TRIGGER nem REFERENCES para os papéis da API (o TRUNCATE ignora
+--    a RLS), inclusive em tabelas criadas depois.
+create table public.tabela_nova_teste (id int);
+do $$
+declare
+  v_tab text;
+  v_papel text;
+  v_priv text;
+begin
+  foreach v_tab in array array['month_items', 'spaces', 'people', 'months', 'tabela_nova_teste'] loop
+    foreach v_papel in array array['anon', 'authenticated'] loop
+      foreach v_priv in array array['truncate', 'trigger', 'references'] loop
+        if has_table_privilege(v_papel, 'public.' || v_tab, v_priv) then
+          raise exception 'p) % tem % em %', v_papel, v_priv, v_tab;
+        end if;
+      end loop;
+    end loop;
+  end loop;
+end;
+$$;
+drop table public.tabela_nova_teste;
 
 -- A conferência de RLS também passa depois da 0009 (com a política nova).
 \ir conferencia_rls.sql
