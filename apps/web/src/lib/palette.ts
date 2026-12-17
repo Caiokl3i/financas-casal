@@ -7,19 +7,19 @@ export type DestColor = PersonColor | 'ink';
  * contorno (foco) sobre o fundo claro/escuro, ajustada para dar contraste. Conferido em contrast.test.ts.
  */
 export const PALETTE: Record<DestColor, { name: string; hex: string; soft: string; on: string; softDark: string; textLight: string; textDark: string }> = {
-  blue: { name: 'Azul', hex: '#2B50FF', soft: '#DCE3FF', on: '#FFFFFF', softDark: '#1B2B62', textLight: '#2B50FF', textDark: '#6681FF' },
-  pink: { name: 'Rosa', hex: '#FF5CA3', soft: '#FFE0EE', on: '#0A0A0A', softDark: '#4A2D4E', textLight: '#B84275', textDark: '#FF5CA3' },
-  green: { name: 'Verde', hex: '#00B37E', soft: '#D6F5EA', on: '#0A0A0A', softDark: '#124046', textLight: '#007A56', textDark: '#00B37E' },
-  orange: { name: 'Laranja', hex: '#FF7A1A', soft: '#FFE6D4', on: '#0A0A0A', softDark: '#4A3430', textLight: '#AD5312', textDark: '#FF7A1A' },
-  purple: { name: 'Roxo', hex: '#7B4DFF', soft: '#E6DDFF', on: '#FFFFFF', softDark: '#2D2A62', textLight: '#764AF5', textDark: '#9571FF' },
-  yellow: { name: 'Amarelo', hex: '#FFC400', soft: '#FFF3CC', on: '#0A0A0A', softDark: '#4A442A', textLight: '#856600', textDark: '#FFC400' },
-  ink: { name: 'Preto', hex: '#0A0A0A', soft: '#F4F3EE', on: '#F4F3EE', softDark: '#1E2840', textLight: '#0A0A0A', textDark: '#F6F3EB' },
+  blue: { name: 'Azul', hex: '#2B50FF', soft: '#DCE3FF', on: '#FFFFFF', softDark: '#172458', textLight: '#2B50FF', textDark: '#6681FF' },
+  pink: { name: 'Rosa', hex: '#FF5CA3', soft: '#FFE0EE', on: '#0A0A0A', softDark: '#452744', textLight: '#B84275', textDark: '#FF5CA3' },
+  green: { name: 'Verde', hex: '#00B37E', soft: '#D6F5EA', on: '#0A0A0A', softDark: '#0D3A3C', textLight: '#007A56', textDark: '#00B37E' },
+  orange: { name: 'Laranja', hex: '#FF7A1A', soft: '#FFE6D4', on: '#0A0A0A', softDark: '#452E26', textLight: '#AD5312', textDark: '#FF7A1A' },
+  purple: { name: 'Roxo', hex: '#7B4DFF', soft: '#E6DDFF', on: '#FFFFFF', softDark: '#282458', textLight: '#764AF5', textDark: '#9571FF' },
+  yellow: { name: 'Amarelo', hex: '#FFC400', soft: '#FFF3CC', on: '#0A0A0A', softDark: '#453E20', textLight: '#856600', textDark: '#FFC400' },
+  ink: { name: 'Preto', hex: '#0A0A0A', soft: '#F4F3EE', on: '#F4F3EE', softDark: '#1D2434', textLight: '#0A0A0A', textDark: '#F6F3EB' },
 };
 
 /** Cores base de cada tema (as variáveis --paper, --white, --ink, --line... do global.css). --line é a borda. */
 export const SURFACES = {
   light: { paper: '#F4F3EE', white: '#FFFFFF', ink: '#0A0A0A', muted: '#5E5D59', line: '#0A0A0A' },
-  dark: { paper: '#0D1424', white: '#172036', ink: '#F6F3EB', muted: '#9AA6BF', line: '#5F6E8A' },
+  dark: { paper: '#080D18', white: '#111829', ink: '#F6F3EB', muted: '#9AA6BF', line: '#5F6E8A' },
 } as const;
 
 export const PERSON_COLORS: PersonColor[] = ['blue', 'pink', 'green', 'orange', 'purple', 'yellow'];
