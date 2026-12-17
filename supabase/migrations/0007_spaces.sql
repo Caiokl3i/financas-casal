@@ -164,6 +164,49 @@ create index achievements_space_idx         on public.achievements (space_id);
 alter table public.months drop constraint months_ref_month_key;
 alter table public.months add constraint months_space_ref_month_key unique (space_id, ref_month);
 
+-- 5.6) Ligações só dentro do mesmo espaço. A checagem de chave estrangeira ignora
+--      a RLS: sem isto, alguém poderia gravar um item no SEU espaço apontando para o
+--      mês (ou a compra, ou o item do modelo) de outro espaço. Cada ligação passa a
+--      ser (coluna, space_id) -> (id, space_id) do pai, com o mesmo "ao apagar" de
+--      antes. O "set null (coluna)" (Postgres 15+) zera só a ligação, nunca o space_id.
+alter table public.people               add constraint people_id_space_key               unique (id, space_id);
+alter table public.months               add constraint months_id_space_key               unique (id, space_id);
+alter table public.template_items       add constraint template_items_id_space_key       unique (id, space_id);
+alter table public.template_allocations add constraint template_allocations_id_space_key unique (id, space_id);
+alter table public.shopping_items       add constraint shopping_items_id_space_key       unique (id, space_id);
+
+alter table public.template_items
+  drop constraint template_items_person_id_fkey,
+  add constraint template_items_person_space_fkey
+    foreign key (person_id, space_id) references public.people (id, space_id) on delete cascade;
+
+alter table public.month_items
+  drop constraint month_items_month_id_fkey,
+  drop constraint month_items_person_id_fkey,
+  drop constraint month_items_template_item_id_fkey,
+  add constraint month_items_month_space_fkey
+    foreign key (month_id, space_id) references public.months (id, space_id) on delete cascade,
+  add constraint month_items_person_space_fkey
+    foreign key (person_id, space_id) references public.people (id, space_id) on delete cascade,
+  add constraint month_items_template_item_space_fkey
+    foreign key (template_item_id, space_id) references public.template_items (id, space_id)
+    on delete set null (template_item_id);
+
+alter table public.month_allocations
+  drop constraint month_allocations_month_id_fkey,
+  drop constraint month_allocations_template_allocation_id_fkey,
+  add constraint month_allocations_month_space_fkey
+    foreign key (month_id, space_id) references public.months (id, space_id) on delete cascade,
+  add constraint month_allocations_template_allocation_space_fkey
+    foreign key (template_allocation_id, space_id) references public.template_allocations (id, space_id)
+    on delete set null (template_allocation_id);
+
+alter table public.achievements
+  drop constraint achievements_shopping_item_id_fkey,
+  add constraint achievements_shopping_item_space_fkey
+    foreign key (shopping_item_id, space_id) references public.shopping_items (id, space_id)
+    on delete set null (shopping_item_id);
+
 -- 6) Ligação automática no cadastro ---------------------------------------------
 -- Enquanto existir o first_access (sai na etapa 2): quem cria a senha com um
 -- e-mail de `people` fica ligado à pessoa.
