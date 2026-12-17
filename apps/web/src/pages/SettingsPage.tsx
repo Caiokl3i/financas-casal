@@ -4,8 +4,9 @@ import { ColorPicker } from '../components/ColorPicker';
 import { TabBar } from '../components/TabBar';
 import { AccountLinks, TopBar } from '../components/TopBar';
 import { api, type MeView, type Person, type PersonColor } from '../lib/api';
-import { PALETTE } from '../lib/palette';
+import { PALETTE, PERSON_COLORS } from '../lib/palette';
 import { usePendingInvites, usePeople } from '../lib/hooks';
+import { addMonths, currentYm, monthLabel } from '../lib/months';
 
 export function SettingsPage({ me }: { me: MeView }) {
   const { data: people, isLoading, error } = usePeople();
@@ -24,6 +25,9 @@ export function SettingsPage({ me }: { me: MeView }) {
             {p.id !== me.person?.id && !p.hasAccount && me.space?.canInvite && <InviteBox person={p} />}
           </div>
         ))}
+        {me.space?.kind === 'solo' && me.space.canInvite && people && (
+          <AddPersonCard firstYm={me.space.startsOn.slice(0, 7)} taken={people.map((p) => p.color)} />
+        )}
       </main>
       <TabBar />
     </>
@@ -165,6 +169,79 @@ function InviteBox({ person }: { person: Person }) {
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Espaço sozinho vira casal: nome, cor e a partir de qual mês a nova pessoa aparece. */
+function AddPersonCard({ firstYm, taken }: { firstYm: string; taken: PersonColor[] }) {
+  const qc = useQueryClient();
+  const now = currentYm();
+  // Do início do espaço até 12 meses à frente; meses passados também valem.
+  const months: string[] = [];
+  for (let ym = firstYm; ym <= addMonths(now, 12); ym = addMonths(ym, 1)) months.push(ym);
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [color, setColor] = useState<PersonColor>(PERSON_COLORS.find((c) => !taken.includes(c)) ?? 'pink');
+  const [startsOn, setStartsOn] = useState(now);
+  const add = useMutation({
+    mutationFn: () => api('/people', { method: 'POST', body: { name: name.trim(), color, startsOn } }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['me'] });
+      qc.invalidateQueries({ queryKey: ['people'] });
+      qc.invalidateQueries({ queryKey: ['board'] });
+    },
+  });
+
+  if (!open) {
+    return (
+      <div className="card" style={{ marginBottom: 18 }}>
+        <div className="form">
+          <strong>Vai dividir com alguém?</strong>
+          <p className="hint" style={{ margin: 0 }}>Adicione outra pessoa e o quadro ganha uma segunda coluna a partir do mês que você escolher.</p>
+          <button type="button" className="pill blue big-btn" onClick={() => setOpen(true)}>Adicionar outra pessoa</button>
+        </div>
+      </div>
+    );
+  }
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) return;
+    add.mutate();
+  };
+
+  return (
+    <div className="card" style={{ marginBottom: 18 }}>
+      <form className="form" onSubmit={submit}>
+        <label>
+          Nome da outra pessoa
+          <input className="field" maxLength={40} required value={name} onChange={(e) => setName(e.target.value)} />
+        </label>
+        <div className="field-group">
+          <span>Cor</span>
+          <ColorPicker label="Cor da outra pessoa" value={color} taken={taken} onChange={setColor} />
+        </div>
+        <label>
+          A partir de qual mês?
+          <select className="field" value={startsOn} onChange={(e) => setStartsOn(e.target.value)}>
+            {months.map((ym) => (
+              <option key={ym} value={ym}>{monthLabel(ym)}{ym === now ? ' (este mês)' : ''}</option>
+            ))}
+          </select>
+        </label>
+        <p className="hint" style={{ margin: 0 }}>
+          Os meses antes continuam só com você. Do mês escolhido em diante, a coluna da outra pessoa começa vazia.
+          Depois você pode convidar essa pessoa para entrar com o próprio login.
+        </p>
+        {add.error && <div className="banner error" role="alert" style={{ margin: 0 }}><span>{(add.error as Error).message}</span></div>}
+        <div className="tabs">
+          <button type="submit" className="pill blue" disabled={add.isPending || !name.trim()}>
+            {add.isPending ? 'Adicionando…' : 'Adicionar'}
+          </button>
+          <button type="button" className="pill" onClick={() => setOpen(false)}>Voltar</button>
+        </div>
+      </form>
     </div>
   );
 }

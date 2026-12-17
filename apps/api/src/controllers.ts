@@ -13,6 +13,7 @@ import {
   CreateSpaceDto,
   AcceptInviteDto,
   CreateInviteDto,
+  AddPersonDto,
   UpdateAchievementDto,
   UpdateAllocationDto,
   UpdateItemDto,
@@ -81,6 +82,16 @@ export class AppController {
     ) as string;
     forgetToken(token);
     return { spaceId };
+  }
+
+  /** Espaço sozinho vira casal, a partir do mês escolhido (etapa 4). */
+  @Post('people')
+  @HttpCode(201)
+  async addPerson(@Current() { sb }: Ctx, @Body() dto: AddPersonDto) {
+    const id = unwrap(
+      await sb.rpc('add_person', { p_name: dto.name, p_color: dto.color, p_starts_on: `${dto.startsOn}-01` }),
+    ) as string;
+    return { id };
   }
 
   // ---- Convite da outra pessoa (etapa 3) ----

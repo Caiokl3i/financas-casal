@@ -32,7 +32,7 @@
 Durante a implementação três decisões mudaram em relação ao plano original:
 
 1. **Sem Prisma e sem senha do banco.** A API (NestJS) fala com o Supabase via `@supabase/supabase-js` usando só a *publishable key* + o token do usuário logado. Quem protege os dados são as regras **RLS** do Postgres: cada pessoa só lê e escreve no próprio espaço. Nenhum segredo fica na Vercel.
-2. **Cadastro aberto (etapa 2, migração 0009).** Qualquer pessoa cria conta na aba **"Criar conta"** do login (`supabase.auth.signUp`, sem confirmação de e-mail por enquanto; senha de 8+ caracteres). Depois, em **/montar**, escolhe "Só eu" ou "Eu e mais alguém", nomes e cores, e o banco cria o espaço pela função `public.create_space`. Em **/ajustes** cada um muda o próprio nome e cor (e os da outra pessoa enquanto ela não tiver login). A outra pessoa do casal entra pelo convite (etapa 3, migração 0010): quem criou o espaço gera em Ajustes um link `/convite#<token>` (vale uma vez, por 7 dias); a pessoa abre, cria e-mail e senha e cai direto no espaço, na coluna reservada para ela. O antigo "Primeiro acesso" (`first_access`) e o bloqueio de cadastro foram removidos.
+2. **Cadastro aberto (etapa 2, migração 0009).** Qualquer pessoa cria conta na aba **"Criar conta"** do login (`supabase.auth.signUp`, sem confirmação de e-mail por enquanto; senha de 8+ caracteres). Depois, em **/montar**, escolhe "Só eu" ou "Eu e mais alguém", nomes e cores, e o banco cria o espaço pela função `public.create_space`. Em **/ajustes** cada um muda o próprio nome e cor (e os da outra pessoa enquanto ela não tiver login). A outra pessoa do casal entra pelo convite (etapa 3, migração 0010): quem criou o espaço gera em Ajustes um link `/convite#<token>` (vale uma vez, por 7 dias); a pessoa abre, cria e-mail e senha e cai direto no espaço, na coluna reservada para ela. Quem começou sozinho pode, em Ajustes, "Adicionar outra pessoa" a partir de um mês escolhido (etapa 4, migração 0011): os meses antes continuam com uma coluna, e dali em diante a nova coluna começa vazia. O antigo "Primeiro acesso" (`first_access`) e o bloqueio de cadastro foram removidos.
 3. **Sem pacote compartilhado / workspaces.** `apps/api` e `apps/web` são independentes (deploy mais simples). O cálculo dos totais existe na API (`apps/api/src/common/totals.ts`) e uma cópia no front (`apps/web/src/lib/api.ts`) só para atualizar a tela na hora.
 
 Estrutura real:
@@ -48,6 +48,7 @@ supabase/migrations/0007_spaces.sql  espaços: cada dado pertence a um espaço; 
 supabase/migrations/0008_space_months.sql  mês e modelo fixo por espaço, respeitando o mês de início (starts_on) de cada pessoa
 supabase/migrations/0009_signup.sql  cadastro aberto, create_space(), pessoa edita só nome e cor, sem TRUNCATE para usuários
 supabase/migrations/0010_invites.sql  convite por link: create_invite, revoke_invite, pending_invites, invite_info (sem login), accept_invite
+supabase/migrations/0011_add_person.sql  espaço sozinho vira casal: add_person(nome, cor, mês de início)
 apps/api/src/main.ts                entrada (Vercel preset NestJS)
 apps/api/src/auth.ts                AuthGuard (valida token no Supabase e confere `people`)
 apps/api/src/supabase.ts            clientes supabase-js e conversão de erros

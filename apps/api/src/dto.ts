@@ -38,6 +38,12 @@ export class PersonInputDto {
   color: PersonColor;
 }
 
+/** Espaço sozinho vira casal: a nova pessoa aparece a partir de `startsOn` ("AAAA-MM"). */
+export class AddPersonDto extends PersonInputDto {
+  @Matches(/^\d{4}-(0[1-9]|1[0-2])$/, { message: 'Escolha o mês' })
+  startsOn: string;
+}
+
 export class CreateInviteDto {
   @IsUUID('all', { message: 'Pessoa inválida' })
   personId: string;
