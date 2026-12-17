@@ -23,6 +23,9 @@ const couple = {
   firstGoal: 'Anotem a primeira meta de vocês',
   firstWon: 'Nossa primeira conquista juntos',
   wonCount: (n: number) => `Já são ${n} conquistas juntos`,
+  sobraEmpty: 'Quando vocês anotarem o que entra, a sobra aparece aqui e vocês escolhem para onde ela vai.',
+  billsEmpty: 'Anotem as contas em Entra e sai',
+  shoppingEmpty: 'Anotem o que querem comprar',
 };
 
 const solo: typeof couple = {
@@ -48,6 +51,9 @@ const solo: typeof couple = {
   firstGoal: 'Anote sua primeira meta',
   firstWon: 'Minha primeira conquista',
   wonCount: (n: number) => `Já são ${n} conquistas`,
+  sobraEmpty: 'Quando você anotar o que entra, a sobra aparece aqui e você escolhe para onde ela vai.',
+  billsEmpty: 'Anote as contas em Entra e sai',
+  shoppingEmpty: 'Anote o que quer comprar',
 };
 
 /** Textos que mudam entre quem usa sozinho (singular) e em casal (plural "nós"). */

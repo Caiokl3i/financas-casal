@@ -124,14 +124,18 @@ export function EntraSai({ data, editing, isMonth, actions, kind = 'couple', fir
 }
 
 /** O que sobra e para onde vai. */
-export function SobraSection({ data, editing, actions, heading = true }: Omit<BoardProps, 'isMonth'> & { heading?: boolean }) {
+export function SobraSection({ data, editing, actions, heading = true, kind = 'couple' }: Omit<BoardProps, 'isMonth'> & { heading?: boolean }) {
   const { R, N } = useFmt();
   const { allocations, totals } = data;
   return (
     <section className={heading ? undefined : 'first'}>
       {heading && <h2>O que sobra e para onde vai</h2>}
       <p className="help">
-        Sobram {R(totals.sobra)} ({N(totals.entra)} menos {N(totals.sai)}). Esse valor é dividido assim:
+        {totals.entra === 0 && totals.sai === 0
+          ? copy(kind).sobraEmpty
+          : totals.sobra <= 0
+            ? <>Este mês não sobra nada ({N(totals.entra)} menos {N(totals.sai)}).</>
+            : <>Sobram {R(totals.sobra)} ({N(totals.entra)} menos {N(totals.sai)}). Esse valor é dividido assim:</>}
       </p>
       <SplitBar allocations={allocations} investir={totals.investir} />
       <Destinations allocations={allocations} totals={totals} editing={editing} actions={actions} />
@@ -171,7 +175,7 @@ function PersonCard(props: {
       </header>
       <ul className="rows">
         {items.length === 0 && !editing && (
-          <li><span className="off">Nada por aqui</span><b></b></li>
+          <li><span className="off">Nada anotado ainda</span><b></b></li>
         )}
         {items.map((it) => (
           <ItemRow key={it.id} item={it} editing={editing} showPaid={showPaid} actions={actions} />
@@ -374,6 +378,9 @@ export function SplitBar({ allocations, investir }: { allocations: Allocation[];
   const aria =
     'Divisão da sobra: ' +
     [...allocations.map((a) => `${a.label} ${R(a.amountCents)}`), `investir ${R(investir)}`].join(', ');
+  if (parts.every((p) => p.value === 0)) {
+    return <div className="split none"><span>Nada para dividir ainda</span></div>;
+  }
   return (
     <div className="split" role="img" aria-label={aria}>
       {parts.map((p) => (
@@ -387,7 +394,9 @@ function Destinations({ allocations, totals, editing, actions }: { allocations: 
   const { R, N } = useFmt();
   const [adding, setAdding] = useState(false);
   useEffect(() => { if (!editing) setAdding(false); }, [editing]);
-  const conta = [N(totals.sobra), ...allocations.map((a) => N(a.amountCents))].join(' − ');
+  const conta = allocations.length === 0
+    ? 'Tudo o que sobra vai para cá'
+    : [N(totals.sobra), ...allocations.map((a) => N(a.amountCents))].join(' − ');
   const negative = totals.investir < 0;
 
   return (

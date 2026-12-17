@@ -539,6 +539,8 @@ main.has-tabbar { padding-bottom: calc(56px + var(--bar-h) + env(safe-area-inset
 /* Barra da sobra desliza quando os valores mudam */
 .split div { flex-basis: 0; transition: flex-grow .45s var(--ease); }
 .split div.empty { border-left-width: 0; }
+/* Nada para dividir: barra tracejada com um aviso, em vez de uma caixa branca vazia. */
+.split.none { align-items: center; justify-content: center; border-style: dashed; border-color: var(--muted); background: transparent; color: var(--muted); font-size: 15px; font-weight: 500; }
 
 /* Checkbox "pago" com um pequeno pulo */
 .check { transition: background-color .2s var(--ease), transform .15s var(--ease); }

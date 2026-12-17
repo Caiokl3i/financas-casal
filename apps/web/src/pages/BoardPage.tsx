@@ -132,9 +132,9 @@ function BoardPage({ mode, section, kind, firstYm }: { mode: Mode; section: Mont
         )}
         {data && (
           <div key={`${ym ?? 'modelo'}-${section}`} className="board-fade">
-            {section === 'mes' && ym && <MonthOverview data={data} ym={ym} />}
+            {section === 'mes' && ym && <MonthOverview data={data} ym={ym} kind={kind} />}
             {section === 'entra-sai' && <EntraSai kind={kind} firstYm={firstYm} data={data} editing={editing} isMonth={isMonth} actions={actions} />}
-            {section === 'sobra' && <SobraSection data={data} editing={editing} actions={actions} heading={false} />}
+            {section === 'sobra' && <SobraSection kind={kind} data={data} editing={editing} actions={actions} heading={false} />}
             {section === 'modelo' && <Board kind={kind} firstYm={firstYm} data={data} editing={editing} isMonth={false} actions={actions} />}
           </div>
         )}

@@ -115,7 +115,7 @@ function ShoppingSection({ actions, kind }: { actions: ListActions; kind: SpaceK
             <div className="card list-card">
               <header>
                 <h3>{c.wantToBuy}</h3>
-                <span className="tot"><Money cents={data.totals.pendente} /></span>
+                {data.pending.length > 0 && <span className="tot"><Money cents={data.totals.pendente} /></span>}
               </header>
               <ul className="rows">
                 {data.pending.length === 0 && <li><span className="off">Nada na lista por enquanto</span></li>}
@@ -130,7 +130,7 @@ function ShoppingSection({ actions, kind }: { actions: ListActions; kind: SpaceK
                 />
               </ul>
             </div>
-            {t && (
+            {t && data.pending.length > 0 && (
               <p className="total-line goal">
                 Falta comprar <b><Money cents={t.pendente} /></b>
                 {t.pendentesSemValor > 0 && (
@@ -146,7 +146,7 @@ function ShoppingSection({ actions, kind }: { actions: ListActions; kind: SpaceK
             <div className="card list-card done-card">
               <header>
                 <h3>{c.bought}</h3>
-                <span className="tot"><Money cents={data.totals.comprado} /></span>
+                {doneTotal > 0 && <span className="tot"><Money cents={data.totals.comprado} /></span>}
               </header>
               <ul className="rows">
                 {doneTotal === 0 && <li><span className="off">{c.boughtEmpty}</span></li>}
@@ -294,7 +294,7 @@ function AchievementsSection({ actions, kind }: { actions: ListActions; kind: Sp
             <div className="card list-card goal-card">
               <header>
                 <h3>{c.wantToAchieve}</h3>
-                <span className="tot"><Money cents={g.totalCents} /></span>
+                {g.total > 0 && <span className="tot"><Money cents={g.totalCents} /></span>}
               </header>
               <ul className="rows">
                 {goalItems.length === 0 && <li><span className="off">{c.firstGoal}</span></li>}
@@ -327,7 +327,7 @@ function AchievementsSection({ actions, kind }: { actions: ListActions; kind: Sp
             <div className="card list-card win-card">
               <header>
                 <h3>{c.achieved}</h3>
-                <span className="tot"><Money cents={w.totalCents} /></span>
+                {w.total > 0 && <span className="tot"><Money cents={w.totalCents} /></span>}
               </header>
               <ul className="rows">
                 {winItems.length === 0 && <li><span className="off">A primeira conquista vem aí</span></li>}
