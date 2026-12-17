@@ -6,7 +6,7 @@ const J = 'julia';
 const inc = (personId: string, amountCents: number): TotalsItem => ({ personId, kind: 'income', amountCents, paid: false });
 const exp = (personId: string, amountCents: number, paid = false): TotalsItem => ({ personId, kind: 'expense', amountCents, paid });
 
-// Mesmos valores do artefato "Orçamento do Caio e da Júlia"
+// Mesmos valores do artefato original
 const seed: TotalsItem[] = [
   inc(C, 247000), inc(C, 43000), inc(C, 13000), inc(C, 42000),
   inc(J, 310000),

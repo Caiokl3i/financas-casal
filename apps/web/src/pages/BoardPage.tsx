@@ -4,26 +4,30 @@ import { Board, EntraSai, SobraSection } from '../components/Board';
 import { MonthOverview } from '../components/MonthOverview';
 import { TabBar } from '../components/TabBar';
 import { AccountLinks, TopBar } from '../components/TopBar';
+import { copy, type SpaceKind } from '../lib/copy';
 import { Mode, useBoard, useBoardActions } from '../lib/hooks';
 import { addMonths, currentYm, isValidYm, maxYm, relativeTime, rememberYm } from '../lib/months';
 
 export type MonthSection = 'mes' | 'entra-sai' | 'sobra';
 
-const COPY: Record<MonthSection | 'modelo', { title: string; lede: string }> = {
-  mes: { title: 'Nosso dinheiro do mês', lede: 'Quanto entra, quanto sai e o que fazemos com o que sobra.' },
-  'entra-sai': { title: 'O que entra e o que sai', lede: 'As entradas e as contas de cada um. Marque o quadradinho quando pagar.' },
-  sobra: { title: 'O que sobra e para onde vai', lede: 'O que fica depois das contas e para onde cada parte vai.' },
-  modelo: { title: 'Nosso modelo fixo', lede: 'O padrão de todo mês. Mudanças aqui valem para os próximos meses (o mês atual não muda).' },
-};
-
-export function MonthPage({ section }: { section: MonthSection }) {
-  const { ym } = useParams();
-  if (!isValidYm(ym) || ym > maxYm()) return <Navigate to={`/m/${currentYm()}`} replace />;
-  return <BoardPage mode={{ kind: 'month', ym }} section={section} />;
+function sectionCopy(kind: SpaceKind): Record<MonthSection | 'modelo', { title: string; lede: string }> {
+  const c = copy(kind);
+  return {
+    mes: { title: c.monthTitle, lede: c.monthLede },
+    'entra-sai': { title: 'O que entra e o que sai', lede: c.entraSaiLede },
+    sobra: { title: 'O que sobra e para onde vai', lede: 'O que fica depois das contas e para onde cada parte vai.' },
+    modelo: { title: c.templateTitle, lede: 'O padrão de todo mês. Mudanças aqui valem para os próximos meses (o mês atual não muda).' },
+  };
 }
 
-export function TemplatePage() {
-  return <BoardPage mode={{ kind: 'template' }} section="modelo" />;
+export function MonthPage({ section, kind = 'couple' }: { section: MonthSection; kind?: SpaceKind }) {
+  const { ym } = useParams();
+  if (!isValidYm(ym) || ym > maxYm()) return <Navigate to={`/m/${currentYm()}`} replace />;
+  return <BoardPage mode={{ kind: 'month', ym }} section={section} kind={kind} />;
+}
+
+export function TemplatePage({ kind = 'couple' }: { kind?: SpaceKind }) {
+  return <BoardPage mode={{ kind: 'template' }} section="modelo" kind={kind} />;
 }
 
 /** Não dispara atalho enquanto a pessoa digita num campo. */
@@ -32,7 +36,7 @@ export function isTyping(target: EventTarget | null) {
   return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
 }
 
-function BoardPage({ mode, section }: { mode: Mode; section: MonthSection | 'modelo' }) {
+function BoardPage({ mode, section, kind }: { mode: Mode; section: MonthSection | 'modelo'; kind: SpaceKind }) {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const onError = useCallback((msg: string) => setError(msg), []);
@@ -42,7 +46,7 @@ function BoardPage({ mode, section }: { mode: Mode; section: MonthSection | 'mod
   const isMonth = mode.kind === 'month';
   const ym = isMonth ? mode.ym : null;
   const editable = section !== 'mes';
-  const copy = COPY[section];
+  const text = sectionCopy(kind)[section];
 
   useEffect(() => { if (ym) rememberYm(ym); }, [ym]);
   // Trocar de aba sai do modo edição
@@ -87,7 +91,7 @@ function BoardPage({ mode, section }: { mode: Mode; section: MonthSection | 'mod
         )}
 
         <div className="page-head">
-          <h1>{copy.title}</h1>
+          <h1>{text.title}</h1>
           {editable && (
             <button
               type="button"
@@ -101,7 +105,7 @@ function BoardPage({ mode, section }: { mode: Mode; section: MonthSection | 'mod
             </button>
           )}
         </div>
-        <p className="lede">{copy.lede}</p>
+        <p className="lede">{text.lede}</p>
         <AccountLinks showModelo={isMonth} className="mobile-only" />
 
         {editing && (
@@ -127,9 +131,9 @@ function BoardPage({ mode, section }: { mode: Mode; section: MonthSection | 'mod
         {data && (
           <div key={`${ym ?? 'modelo'}-${section}`} className="board-fade">
             {section === 'mes' && ym && <MonthOverview data={data} ym={ym} />}
-            {section === 'entra-sai' && <EntraSai data={data} editing={editing} isMonth={isMonth} actions={actions} />}
+            {section === 'entra-sai' && <EntraSai kind={kind} data={data} editing={editing} isMonth={isMonth} actions={actions} />}
             {section === 'sobra' && <SobraSection data={data} editing={editing} actions={actions} heading={false} />}
-            {section === 'modelo' && <Board data={data} editing={editing} isMonth={false} actions={actions} />}
+            {section === 'modelo' && <Board kind={kind} data={data} editing={editing} isMonth={false} actions={actions} />}
           </div>
         )}
 

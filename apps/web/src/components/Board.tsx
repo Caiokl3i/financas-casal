@@ -1,5 +1,6 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import type { Allocation, Board as BoardData, DestColor, Item, Kind, Person } from '../lib/api';
+import { copy, type SpaceKind } from '../lib/copy';
 import type { BoardActions } from '../lib/hooks';
 import { centsToInput, formatBRL, parseBRL } from '../lib/money';
 import { PALETTE, PERSON_COLORS } from '../lib/palette';
@@ -24,6 +25,7 @@ export function afterLeave(fn: () => void) {
 const DEST_COLORS: DestColor[] = [...PERSON_COLORS, 'ink'];
 
 interface BoardProps {
+  kind?: SpaceKind;
   data: BoardData;
   editing: boolean;
   isMonth: boolean;
@@ -42,7 +44,8 @@ export function Summary({ totals }: { totals: BoardData['totals'] }) {
 }
 
 /** O que entra e o que sai, com um cartão por pessoa. */
-export function EntraSai({ data, editing, isMonth, actions }: BoardProps) {
+export function EntraSai({ data, editing, isMonth, actions, kind = 'couple' }: BoardProps) {
+  const c = copy(kind);
   const { people, items, totals } = data;
   const solo = people.length === 1;
   const pairClass = solo ? 'pair solo' : 'pair';
@@ -51,7 +54,7 @@ export function EntraSai({ data, editing, isMonth, actions }: BoardProps) {
     <>
       <section>
         <h2>O que entra</h2>
-        <p className="help">O dinheiro que cada um recebe no mês.</p>
+        <p className="help">{c.incomeHelp}</p>
         <div className={pairClass}>
           {people.map((p) => (
             <PersonCard
@@ -72,7 +75,7 @@ export function EntraSai({ data, editing, isMonth, actions }: BoardProps) {
       <section>
         <h2>O que sai</h2>
         <p className="help">
-          As contas e gastos fixos de cada um.{isMonth && ' Marque o quadradinho quando pagar.'}
+          {c.expenseHelp}{isMonth && ' Marque o quadradinho quando pagar.'}
         </p>
         <div className={pairClass}>
           {people.map((p) => (

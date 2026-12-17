@@ -4,6 +4,7 @@ import { TabBar } from '../components/TabBar';
 import { AccountLinks, TopBar } from '../components/TopBar';
 import type { Achievement, ShoppingItem } from '../lib/api';
 import { formatDate, ListActions, todayIso, useAchievements, useListActions, useShopping, useShoppingDone } from '../lib/lists';
+import { copy, type SpaceKind } from '../lib/copy';
 import { centsToInput, formatBRL, parseBRL } from '../lib/money';
 
 const N = (c: number) => formatBRL(c, { symbol: false });
@@ -39,25 +40,28 @@ function ListPage({ tab, title, lede, children }: { tab: string; title: string; 
   );
 }
 
-export function ShoppingPage() {
+export function ShoppingPage({ kind = 'couple' }: { kind?: SpaceKind }) {
+  const t = copy(kind);
   return (
-    <ListPage tab="Compras" title="Nossa lista de compras" lede="O que queremos comprar. Coloquem um valor médio para ter uma meta clara e marquem ✓ quando comprarem.">
-      {(actions) => <ShoppingSection actions={actions} />}
+    <ListPage tab="Compras" title={t.shoppingTitle} lede={t.shoppingLede}>
+      {(actions) => <ShoppingSection actions={actions} kind={kind} />}
     </ListPage>
   );
 }
 
-export function AchievementsPage() {
+export function AchievementsPage({ kind = 'couple' }: { kind?: SpaceKind }) {
+  const t = copy(kind);
   return (
-    <ListPage tab="Conquistas" title="Nossas conquistas" lede="O que queremos conquistar e o que já conseguimos juntos. Marquem ✓ quando realizarem uma meta.">
-      {(actions) => <AchievementsSection actions={actions} />}
+    <ListPage tab="Conquistas" title={t.achievementsTitle} lede={t.achievementsLede}>
+      {(actions) => <AchievementsSection actions={actions} kind={kind} />}
     </ListPage>
   );
 }
 
 /* ---------------- Lista de compras ---------------- */
 
-function ShoppingSection({ actions }: { actions: ListActions }) {
+function ShoppingSection({ actions, kind }: { actions: ListActions; kind: SpaceKind }) {
+  const c = copy(kind);
   const { data, isLoading, error, refetch } = useShopping();
   const done = useShoppingDone();
   // Item que acabou de ser comprado: perguntamos se vira conquista
@@ -87,7 +91,7 @@ function ShoppingSection({ actions }: { actions: ListActions }) {
                 } catch { /* o aviso de erro já aparece no topo */ }
               }}
             >
-              Sim, conquistamos!
+              {c.achievedConfirm}
             </button>
           </span>
         </div>
@@ -112,17 +116,17 @@ function ShoppingSection({ actions }: { actions: ListActions }) {
           <div className="lists">
             <div className="card list-card">
               <header>
-                <h3>Queremos comprar</h3>
+                <h3>{c.wantToBuy}</h3>
                 <span className="tot"><Money cents={data.totals.pendente} /></span>
               </header>
               <ul className="rows">
                 {data.pending.length === 0 && <li><span className="off">Nada na lista por enquanto</span></li>}
                 {data.pending.map((it) => (
-                  <ShoppingRow key={it.id} item={it} actions={actions} onBought={() => { setSaved(null); setAsk(it); }} />
+                  <ShoppingRow key={it.id} item={it} actions={actions} kind={kind} onBought={() => { setSaved(null); setAsk(it); }} />
                 ))}
                 <AddRow
                   label="+ adicionar"
-                  placeholder="O que querem comprar?"
+                  placeholder={c.buyPlaceholder}
                   amountPlaceholder="valor médio"
                   onSubmit={(label, amountCents) => actions.addShopping({ label, amountCents })}
                 />
@@ -143,12 +147,12 @@ function ShoppingSection({ actions }: { actions: ListActions }) {
           <div className="lists">
             <div className="card list-card done-card">
               <header>
-                <h3>Já compramos</h3>
+                <h3>{c.bought}</h3>
                 <span className="tot"><Money cents={data.totals.comprado} /></span>
               </header>
               <ul className="rows">
-                {doneTotal === 0 && <li><span className="off">Quando comprarem, o item aparece aqui</span></li>}
-                {doneItems.map((it) => <ShoppingRow key={it.id} item={it} actions={actions} />)}
+                {doneTotal === 0 && <li><span className="off">{c.boughtEmpty}</span></li>}
+                {doneItems.map((it) => <ShoppingRow key={it.id} item={it} actions={actions} kind={kind} />)}
               </ul>
               <MoreButton
                 shown={doneItems.length}
@@ -190,7 +194,7 @@ function RemoveButton({ name, onRemove }: { name: string; onRemove: () => void }
   );
 }
 
-function ShoppingRow({ item, actions, onBought }: { item: ShoppingItem; actions: ListActions; onBought?: () => void }) {
+function ShoppingRow({ item, actions, kind, onBought }: { item: ShoppingItem; actions: ListActions; kind: SpaceKind; onBought?: () => void }) {
   const [editing, setEditing] = useState(false);
   const [leaving, setLeaving] = useState(false);
 
@@ -199,7 +203,7 @@ function ShoppingRow({ item, actions, onBought }: { item: ShoppingItem; actions:
       <li>
         <ItemForm
           initial={{ text: item.label, amount: item.amountCents == null ? '' : centsToInput(item.amountCents) }}
-          placeholder="O que querem comprar?"
+          placeholder={copy(kind).buyPlaceholder}
           amountPlaceholder="valor médio"
           submitLabel="Salvar"
           onCancel={() => setEditing(false)}
@@ -258,7 +262,8 @@ function ShoppingRow({ item, actions, onBought }: { item: ShoppingItem; actions:
 
 /* ---------------- Conquistas e metas ---------------- */
 
-function AchievementsSection({ actions }: { actions: ListActions }) {
+function AchievementsSection({ actions, kind }: { actions: ListActions; kind: SpaceKind }) {
+  const c = copy(kind);
   const goals = useAchievements('goal');
   const wins = useAchievements('done');
   const goalItems = goals.data?.pages.flatMap((p) => p.items) ?? [];
@@ -289,17 +294,17 @@ function AchievementsSection({ actions }: { actions: ListActions }) {
           <div className="lists">
             <div className="card list-card goal-card">
               <header>
-                <h3>Queremos conquistar</h3>
+                <h3>{c.wantToAchieve}</h3>
                 <span className="tot"><Money cents={g.totalCents} /></span>
               </header>
               <ul className="rows">
-                {goalItems.length === 0 && <li><span className="off">Anotem a primeira meta de vocês</span></li>}
+                {goalItems.length === 0 && <li><span className="off">{c.firstGoal}</span></li>}
                 {goalItems.map((a) => (
-                  <AchievementRow key={a.id} item={a} actions={actions} onWon={() => setJustWon(a.title)} />
+                  <AchievementRow key={a.id} item={a} actions={actions} kind={kind} onWon={() => setJustWon(a.title)} />
                 ))}
                 <AddRow
                   label="+ nova meta"
-                  placeholder="O que queremos conquistar?"
+                  placeholder={c.goalPlaceholder}
                   amountPlaceholder="valor"
                   onSubmit={(title, amountCents) => actions.addAchievement({ title, amountCents, achieved: false })}
                 />
@@ -322,15 +327,15 @@ function AchievementsSection({ actions }: { actions: ListActions }) {
           <div className="lists">
             <div className="card list-card win-card">
               <header>
-                <h3>Já conquistamos</h3>
+                <h3>{c.achieved}</h3>
                 <span className="tot"><Money cents={w.totalCents} /></span>
               </header>
               <ul className="rows">
                 {winItems.length === 0 && <li><span className="off">A primeira conquista vem aí</span></li>}
-                {winItems.map((a) => <AchievementRow key={a.id} item={a} actions={actions} />)}
+                {winItems.map((a) => <AchievementRow key={a.id} item={a} actions={actions} kind={kind} />)}
                 <AddRow
                   label="+ anotar conquista"
-                  placeholder="O que conquistamos?"
+                  placeholder={c.achievedPlaceholder}
                   amountPlaceholder="valor"
                   withDate
                   onSubmit={(title, amountCents, achievedOn) => actions.addAchievement({ title, amountCents, achievedOn, achieved: true })}
@@ -345,7 +350,7 @@ function AchievementsSection({ actions }: { actions: ListActions }) {
             </div>
             {w.total > 0 && (
               <p className="total-line win">
-                {w.total === 1 ? 'Nossa primeira conquista juntos' : `Já são ${w.total} conquistas juntos`}
+                {w.total === 1 ? c.firstWon : c.wonCount(w.total)}
                 {w.totalCents > 0 && <>, somando <b><Money cents={w.totalCents} /></b></>}
               </p>
             )}
@@ -356,7 +361,7 @@ function AchievementsSection({ actions }: { actions: ListActions }) {
   );
 }
 
-function AchievementRow({ item, actions, onWon }: { item: Achievement; actions: ListActions; onWon?: () => void }) {
+function AchievementRow({ item, actions, kind, onWon }: { item: Achievement; actions: ListActions; kind: SpaceKind; onWon?: () => void }) {
   const [editing, setEditing] = useState(false);
   const [leaving, setLeaving] = useState(false);
 
@@ -369,7 +374,7 @@ function AchievementRow({ item, actions, onWon }: { item: Achievement; actions: 
             amount: item.amountCents == null ? '' : centsToInput(item.amountCents),
             date: item.achieved ? (item.achievedOn ?? todayIso()) : undefined,
           }}
-          placeholder={item.achieved ? 'O que conquistamos?' : 'O que queremos conquistar?'}
+          placeholder={item.achieved ? copy(kind).achievedPlaceholder : copy(kind).goalPlaceholder}
           amountPlaceholder="valor"
           submitLabel="Salvar"
           onCancel={() => setEditing(false)}

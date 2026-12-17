@@ -22,7 +22,7 @@ export function useShoppingDone() {
   });
 }
 
-/** "done" = já conquistamos; "goal" = queremos conquistar (metas). */
+/** "done" = já conquistado; "goal" = ainda a conquistar (metas). */
 export function useAchievements(status: AchStatus) {
   return useInfiniteQuery({
     queryKey: achievementsKey(status),

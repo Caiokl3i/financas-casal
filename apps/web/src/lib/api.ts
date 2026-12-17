@@ -128,7 +128,7 @@ export interface Achievement {
   id: string;
   title: string;
   amountCents: number | null;
-  achieved: boolean; // false = meta ("Queremos conquistar")
+  achieved: boolean; // false = meta (ainda a conquistar)
   achievedOn: string | null; // AAAA-MM-DD
   position: number;
   shoppingItemId: string | null;
