@@ -28,17 +28,21 @@ psql_() { psql -h "$DIR" -p "$PORTA" -U postgres -v ON_ERROR_STOP=1 -q "$@"; }
 
 if [ "$#" -gt 0 ]; then ARQS=("$@"); else ARQS=("$AQUI"/*_test.sql); fi
 
+# Esboço + todas as migrações + arquivo de teste, parando no primeiro erro.
+rodar() {
+  local banco="$1" arq="$2" m
+  psql_ -d "$banco" -f "$AQUI/auth_stub.sql" || return 1
+  for m in "$MIGRACOES"/*.sql; do psql_ -d "$banco" -f "$m" || return 1; done
+  psql_ -d "$banco" -f "$arq" || return 1
+}
+
 FALHAS=0
 for arq in "${ARQS[@]}"; do
   nome="$(basename "$arq")"
   banco="t_${nome%.sql}"
   banco="${banco//[^a-zA-Z0-9_]/_}"
   psql_ -d postgres -c "create database \"$banco\"" >/dev/null
-  if {
-    psql_ -d "$banco" -f "$AQUI/auth_stub.sql" &&
-    for m in "$MIGRACOES"/*.sql; do psql_ -d "$banco" -f "$m" || exit 1; done &&
-    psql_ -d "$banco" -f "$arq"
-  } >"$DIR/saida" 2>&1; then
+  if rodar "$banco" "$arq" >"$DIR/saida" 2>&1; then
     echo "OK $nome"
   else
     echo "FALHOU $nome"; cat "$DIR/saida"; FALHAS=1
