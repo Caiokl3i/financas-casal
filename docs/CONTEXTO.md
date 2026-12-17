@@ -32,7 +32,7 @@
 Durante a implementação três decisões mudaram em relação ao plano original:
 
 1. **Sem Prisma e sem senha do banco.** A API (NestJS) fala com o Supabase via `@supabase/supabase-js` usando só a *publishable key* + o token do usuário logado. Quem protege os dados são as regras **RLS** do Postgres: cada pessoa só lê e escreve no próprio espaço. Nenhum segredo fica na Vercel.
-2. **Cadastro aberto (etapa 2, migração 0009).** Qualquer pessoa cria conta na aba **"Criar conta"** do login (`supabase.auth.signUp`, sem confirmação de e-mail por enquanto; senha de 8+ caracteres). Depois, em **/montar**, escolhe "Só eu" ou "Eu e mais alguém", nomes e cores, e o banco cria o espaço pela função `public.create_space`. Em **/ajustes** cada um muda o próprio nome e cor (e os da outra pessoa enquanto ela não tiver login). A outra pessoa do casal ainda não entra com login próprio: o convite por link é a etapa 3. O antigo "Primeiro acesso" (`first_access`) e o bloqueio de cadastro foram removidos.
+2. **Cadastro aberto (etapa 2, migração 0009).** Qualquer pessoa cria conta na aba **"Criar conta"** do login (`supabase.auth.signUp`, sem confirmação de e-mail por enquanto; senha de 8+ caracteres). Depois, em **/montar**, escolhe "Só eu" ou "Eu e mais alguém", nomes e cores, e o banco cria o espaço pela função `public.create_space`. Em **/ajustes** cada um muda o próprio nome e cor (e os da outra pessoa enquanto ela não tiver login). A outra pessoa do casal entra pelo convite (etapa 3, migração 0010): quem criou o espaço gera em Ajustes um link `/convite#<token>` (vale uma vez, por 7 dias); a pessoa abre, cria e-mail e senha e cai direto no espaço, na coluna reservada para ela. O antigo "Primeiro acesso" (`first_access`) e o bloqueio de cadastro foram removidos.
 3. **Sem pacote compartilhado / workspaces.** `apps/api` e `apps/web` são independentes (deploy mais simples). O cálculo dos totais existe na API (`apps/api/src/common/totals.ts`) e uma cópia no front (`apps/web/src/lib/api.ts`) só para atualizar a tela na hora.
 
 Estrutura real:
@@ -47,15 +47,16 @@ supabase/migrations/0006_goals.sql  metas em conquistas (achievements.achieved =
 supabase/migrations/0007_spaces.sql  espaços: cada dado pertence a um espaço; RLS só o próprio espaço; pessoa ligada ao usuário (user_id)
 supabase/migrations/0008_space_months.sql  mês e modelo fixo por espaço, respeitando o mês de início (starts_on) de cada pessoa
 supabase/migrations/0009_signup.sql  cadastro aberto, create_space(), pessoa edita só nome e cor, sem TRUNCATE para usuários
+supabase/migrations/0010_invites.sql  convite por link: create_invite, revoke_invite, pending_invites, invite_info (sem login), accept_invite
 apps/api/src/main.ts                entrada (Vercel preset NestJS)
 apps/api/src/auth.ts                AuthGuard (valida token no Supabase e confere `people`)
 apps/api/src/supabase.ts            clientes supabase-js e conversão de erros
 apps/api/src/budget.service.ts      regras de mês, modelo, itens e destinos
 apps/api/src/lists.service.ts       lista de compras e conquistas (paginadas de 10 em 10)
-apps/api/src/controllers.ts         rotas (seção 8.2) + GET /me, POST /spaces, PATCH /people/:id
+apps/api/src/controllers.ts         rotas (seção 8.2) + GET /me, POST /spaces, PATCH /people/:id, /invites (convite)
 apps/web/src/styles/global.css      CSS do artefato + elementos novos
 apps/web/src/components/Board.tsx   resumo, cartões, linhas, divisão da sobra
-apps/web/src/pages/                 LoginPage (Entrar / Criar conta), SetupPage (/montar), SettingsPage (/ajustes), BoardPage, ListsPage
+apps/web/src/pages/                 LoginPage (Entrar / Criar conta), SetupPage (/montar), SettingsPage (/ajustes, com o convite), InvitePage (/convite), BoardPage, ListsPage
 apps/web/src/lib/palette.ts          as 6 cores (azul, rosa, verde, laranja, roxo, amarelo) + preto nos destinos
 apps/web/src/lib/copy.ts             textos no singular (sozinho) e no plural (casal)
 apps/web/src/components/TabBar.tsx  abas: barra embaixo no celular, trilho de ícones à direita no PC

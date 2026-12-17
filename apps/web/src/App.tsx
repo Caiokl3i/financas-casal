@@ -15,13 +15,7 @@ export function App() {
   const me = useMe(!!session);
   const { pathname } = useLocation();
   // O convite cuida sozinho de sessão e espaço: abre com ou sem login.
-  if (pathname.startsWith('/convite/')) {
-    return (
-      <Routes>
-        <Route path="/convite/:token" element={<InvitePage />} />
-      </Routes>
-    );
-  }
+  if (pathname === '/convite') return <InvitePage />;
   if (session === undefined) return <Loading />;
 
   if (!session) {

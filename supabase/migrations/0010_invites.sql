@@ -55,8 +55,10 @@ begin
     raise exception 'Essa pessoa já tem login ou não é do seu espaço' using errcode = '22023';
   end if;
 
-  update public.invites set revoked_at = now()
-   where person_id = p_person_id and used_at is null and revoked_at is null;
+  -- Trava a pessoa: dois cliques em "Gerar novo link" ao mesmo tempo não deixam dois links valendo.
+  perform 1 from public.people where id = p_person_id for update;
+  -- O link anterior deixa de valer (apagado: sem acumular linhas mortas).
+  delete from public.invites where person_id = p_person_id and used_at is null;
 
   v_token := encode(extensions.gen_random_bytes(32), 'hex');
   insert into public.invites (space_id, person_id, token_hash, expires_at, created_by)
@@ -73,13 +75,17 @@ set search_path = ''
 as $$
 declare
   v_space uuid := public.my_space_if_creator();
+  v_n     int;
 begin
   if v_space is null then
     raise exception 'Só quem criou o espaço pode cancelar o convite' using errcode = '42501';
   end if;
-  update public.invites set revoked_at = now()
-   where space_id = v_space and person_id = p_person_id
-     and used_at is null and revoked_at is null;
+  delete from public.invites
+   where space_id = v_space and person_id = p_person_id and used_at is null;
+  get diagnostics v_n = row_count;
+  if v_n = 0 then
+    raise exception 'Não há convite para cancelar (talvez já tenha sido aceito)' using errcode = 'P0002';
+  end if;
 end;
 $$;
 

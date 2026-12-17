@@ -46,12 +46,12 @@ Execução: direto no chat, com uma revisão de segurança por agente no fim.
 | `POST /invites` `{personId}` → `{token, expiresAt}` | criador |
 | `GET /invites` → pendentes | criador |
 | `DELETE /invites/:personId` | criador |
-| `GET /invites/info/:token` | pública (`@Public`) |
+| `POST /invites/info` `{token}` | pública (`@Public`); token no corpo para não ir a logs |
 | `POST /invites/accept` `{token, name, color}` | `@NoSpace`; limpa o cache do token |
 
 ## Site
 
-- **`/convite/:token`:** abre com ou sem login. Mostra "{Nome} te convidou para dividir o orçamento no CaJu".
+- **`/convite#<token>`** (o token depois do `#` não vai ao servidor nem a logs): abre com ou sem login. Mostra "{Nome} te convidou para dividir o orçamento no CaJu".
   - **Sem login:** e-mail, senha, repetir senha, nome e cor (a cor do outro aparece desabilitada) → `signUp` → `accept`.
   - **Logado sem espaço:** só nome e cor → `accept`.
   - **Logado com espaço:** "Você já tem um espaço".

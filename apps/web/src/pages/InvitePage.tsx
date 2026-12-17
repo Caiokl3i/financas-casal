@@ -1,5 +1,5 @@
 import { FormEvent, ReactNode, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ColorPicker } from '../components/ColorPicker';
 import { api, type InviteInfo, type MeView, type PersonColor } from '../lib/api';
@@ -9,16 +9,17 @@ import { currentYm } from '../lib/months';
 import { supabase } from '../lib/supabase';
 
 /**
- * `/convite/:token`: abre com ou sem login.
+ * `/convite#<token>`: o token vai depois do `#`, que o navegador não manda ao servidor
+ * (não fica em logs). Abre com ou sem login.
  * Sem login: cria a conta (signUp) e já aceita. Logado sem espaço: só aceita.
  */
 export function InvitePage() {
-  const { token = '' } = useParams();
+  const token = useLocation().hash.slice(1);
   const session = useSession();
   const me = useMe(!!session);
   const info = useQuery({
     queryKey: ['invite', token],
-    queryFn: () => api<InviteInfo>(`/invites/info/${token}`, { auth: false }),
+    queryFn: () => api<InviteInfo>('/invites/info', { method: 'POST', body: { token }, auth: false }),
     retry: false,
   });
   // Enquanto envia, o formulário fica na tela: o signUp troca a sessão e o /me recarrega no meio.
@@ -85,7 +86,7 @@ function AcceptForm({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // O signUp muda a sessão no meio do envio; guarda como era ao abrir o formulário.
-  const [wasLoggedIn] = useState(loggedIn);
+  const [wasLoggedIn, setWasLoggedIn] = useState(loggedIn);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -109,6 +110,7 @@ function AcceptForm({
           );
         }
         if (!data.session) return setError('Confira seu e-mail para confirmar a conta e abra este link de novo.');
+        setWasLoggedIn(true); // se o aceite falhar, tentar de novo não cria a conta outra vez
       }
       await api('/invites/accept', { method: 'POST', body: { token, name: name.trim(), color } });
       await qc.invalidateQueries({ queryKey: ['me'] });

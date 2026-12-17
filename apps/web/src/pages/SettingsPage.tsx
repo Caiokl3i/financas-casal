@@ -109,16 +109,18 @@ function InviteBox({ person }: { person: Person }) {
   const create = useMutation({
     mutationFn: () => api<{ token: string }>('/invites', { method: 'POST', body: { personId: person.id } }),
     onSuccess: ({ token }) => {
-      setLink(`${window.location.origin}/convite/${token}`);
+      setLink(`${window.location.origin}/convite#${token}`);
       setCopied(false);
       qc.invalidateQueries({ queryKey: ['invites'] });
     },
   });
   const revoke = useMutation({
     mutationFn: () => api(`/invites/${person.id}`, { method: 'DELETE' }),
-    onSuccess: () => {
-      setLink(null);
+    onSuccess: () => setLink(null),
+    // Sucesso ou erro (ex.: já aceito), recarrega convites e pessoas para mostrar o estado real.
+    onSettled: () => {
       qc.invalidateQueries({ queryKey: ['invites'] });
+      qc.invalidateQueries({ queryKey: ['people'] });
     },
   });
 

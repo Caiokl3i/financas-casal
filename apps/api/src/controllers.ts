@@ -107,10 +107,12 @@ export class AppController {
   }
 
   /** O que a página do convite mostra, sem login. */
+  // POST com o token no corpo: assim ele não aparece em logs de acesso (que guardam a URL).
   @Public()
-  @Get('invites/info/:token')
-  async inviteInfo(@Param('token') token: string) {
-    if (!/^[0-9a-f]{64}$/.test(token)) return { status: 'invalid' };
+  @Post('invites/info')
+  @HttpCode(200)
+  async inviteInfo(@Body('token') token: unknown) {
+    if (typeof token !== 'string' || !/^[0-9a-f]{64}$/.test(token)) return { status: 'invalid' };
     return unwrap(await anonClient().rpc('invite_info', { p_token: token }));
   }
 

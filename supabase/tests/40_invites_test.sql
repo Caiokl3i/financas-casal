@@ -65,7 +65,11 @@ begin
     raise exception 'estranho convidou';
   exception when invalid_parameter_value then null;   -- Rui é criador, mas Mel não é do espaço dele
   end;
-  perform public.revoke_invite((select v::uuid from public._t where k = 'mel'));
+  begin
+    perform public.revoke_invite((select v::uuid from public._t where k = 'mel'));
+    raise exception 'estranho cancelou';
+  exception when no_data_found then null;   -- nada no espaço dele para cancelar
+  end;
   if exists (select 1 from public.pending_invites()) then raise exception 'estranho vê convites'; end if;
   -- quem já tem espaço não aceita
   begin
@@ -149,6 +153,15 @@ end;
 $$;
 commit;
 
+-- Só um convite por pessoa fica guardado (o anterior é apagado).
+do $$
+begin
+  if (select count(*) from public.invites where used_at is null) > 1 then
+    raise exception 'convites antigos acumulando';
+  end if;
+end;
+$$;
+
 -- Vencido: 7 dias depois não vale.
 do $$
 declare v_t text; v_mel uuid;
@@ -158,7 +171,7 @@ begin
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000011a1"}', true);
   select id into v_mel from public.people where name = 'Melissa';
   v_t := public.create_invite(v_mel);
-  update public.invites set expires_at = now() - interval '1 second' where used_at is null and revoked_at is null;
+  update public.invites set expires_at = now() - interval '1 second' where used_at is null;
   if public.invite_info(v_t)->>'status' <> 'invalid' then raise exception 'convite vencido aparece'; end if;
 end;
 $$;
