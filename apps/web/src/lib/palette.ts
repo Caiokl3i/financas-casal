@@ -16,10 +16,10 @@ export const PALETTE: Record<DestColor, { name: string; hex: string; soft: strin
   ink: { name: 'Preto', hex: '#0A0A0A', soft: '#F4F3EE', on: '#F4F3EE', softDark: '#2A2A28', textLight: '#0A0A0A', textDark: '#F4F3EE' },
 };
 
-/** Cores base de cada tema (as variáveis --paper, --white, --ink... do global.css). */
+/** Cores base de cada tema (as variáveis --paper, --white, --ink, --line... do global.css). --line é a borda. */
 export const SURFACES = {
-  light: { paper: '#F4F3EE', white: '#FFFFFF', ink: '#0A0A0A', muted: '#5E5D59' },
-  dark: { paper: '#141413', white: '#1F1F1D', ink: '#F4F3EE', muted: '#ADABA4' },
+  light: { paper: '#F4F3EE', white: '#FFFFFF', ink: '#0A0A0A', muted: '#5E5D59', line: '#0A0A0A' },
+  dark: { paper: '#121212', white: '#1E1E1E', ink: '#EDEDEA', muted: '#A3A29C', line: '#6E6D68' },
 } as const;
 
 export const PERSON_COLORS: PersonColor[] = ['blue', 'pink', 'green', 'orange', 'purple', 'yellow'];

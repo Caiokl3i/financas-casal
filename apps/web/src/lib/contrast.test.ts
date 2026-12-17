@@ -21,12 +21,9 @@ for (const theme of ['light', 'dark'] as const) {
         expect(contrast(s.muted, bg), `muted/${bg}`).toBeGreaterThanOrEqual(TEXT);
       }
     });
-    it('botão invertido (fundo tinta, texto papel)', () => {
-      expect(contrast(s.paper, s.ink)).toBeGreaterThanOrEqual(TEXT);
-    });
-    it('bordas e sombras aparecem sobre fundo e cartão', () => {
-      expect(contrast(s.ink, s.paper)).toBeGreaterThanOrEqual(UI);
-      expect(contrast(s.ink, s.white)).toBeGreaterThanOrEqual(UI);
+    it('bordas de botões, campos e cartões aparecem sobre fundo e cartão', () => {
+      expect(contrast(s.line, s.paper)).toBeGreaterThanOrEqual(UI);
+      expect(contrast(s.line, s.white)).toBeGreaterThanOrEqual(UI);
     });
     it('texto sobre cada cor suave (avisos, linha em destaque)', () => {
       for (const [k, c] of persons) {
@@ -52,7 +49,10 @@ describe('cores das pessoas nos dois temas', () => {
     }
   });
   it('o preto (destino) tem borda visível no escuro', () => {
-    expect(contrast(PALETTE.ink.hex, SURFACES.dark.ink)).toBeGreaterThanOrEqual(UI);
+    expect(contrast(PALETTE.ink.hex, SURFACES.dark.line)).toBeGreaterThanOrEqual(UI);
+  });
+  it('estado ativo no claro: tinta com texto papel', () => {
+    expect(contrast(SURFACES.light.paper, SURFACES.light.ink)).toBeGreaterThanOrEqual(TEXT);
   });
 });
 

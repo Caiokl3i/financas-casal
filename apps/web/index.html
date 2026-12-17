@@ -11,7 +11,7 @@
     try { a = localStorage.getItem('caju:tema'); } catch (e) {}
     var dark = a === 'dark' || (a !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    if (dark) document.querySelector('meta[name="theme-color"]').setAttribute('content', '#141413');
+    if (dark) document.querySelector('meta[name="theme-color"]').setAttribute('content', '#121212');
   })();
 </script>
 <title>CaJu</title>
