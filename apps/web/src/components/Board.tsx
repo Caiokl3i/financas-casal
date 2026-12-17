@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useRef, useState } from 'react';
 import type { Allocation, Board as BoardData, DestColor, Item, Kind, Person } from '../lib/api';
 import type { BoardActions } from '../lib/hooks';
 import { centsToInput, formatBRL, parseBRL } from '../lib/money';
+import { PALETTE, PERSON_COLORS } from '../lib/palette';
 import { prefersReducedMotion, useAnimatedNumber } from '../lib/useAnimatedNumber';
 
 const R = (c: number) => formatBRL(c);
@@ -19,7 +20,8 @@ export function afterLeave(fn: () => void) {
   else setTimeout(fn, LEAVE_MS);
 }
 
-const colorClass: Record<DestColor, 'p' | 'b' | 'k'> = { pink: 'p', blue: 'b', ink: 'k' };
+/** Cores possíveis para um destino da sobra: a paleta inteira mais o preto. */
+const DEST_COLORS: DestColor[] = [...PERSON_COLORS, 'ink'];
 
 interface BoardProps {
   data: BoardData;
@@ -39,16 +41,18 @@ export function Summary({ totals }: { totals: BoardData['totals'] }) {
   );
 }
 
-/** O que entra e o que sai, com os cartões do Caio e da Júlia. */
+/** O que entra e o que sai, com um cartão por pessoa. */
 export function EntraSai({ data, editing, isMonth, actions }: BoardProps) {
   const { people, items, totals } = data;
+  const solo = people.length === 1;
+  const pairClass = solo ? 'pair solo' : 'pair';
   const byPerson = (kind: Kind, p: Person) => items.filter((i) => i.kind === kind && i.personId === p.id);
   return (
     <>
       <section>
         <h2>O que entra</h2>
         <p className="help">O dinheiro que cada um recebe no mês.</p>
-        <div className="pair">
+        <div className={pairClass}>
           {people.map((p) => (
             <PersonCard
               key={p.id}
@@ -62,7 +66,7 @@ export function EntraSai({ data, editing, isMonth, actions }: BoardProps) {
             />
           ))}
         </div>
-        <p className="total-line in">Juntos entram <b><Money cents={totals.entra} /></b></p>
+        <p className="total-line in">{solo ? 'Entram' : 'Juntos entram'} <b><Money cents={totals.entra} /></b></p>
       </section>
 
       <section>
@@ -70,7 +74,7 @@ export function EntraSai({ data, editing, isMonth, actions }: BoardProps) {
         <p className="help">
           As contas e gastos fixos de cada um.{isMonth && ' Marque o quadradinho quando pagar.'}
         </p>
-        <div className="pair">
+        <div className={pairClass}>
           {people.map((p) => (
             <PersonCard
               key={p.id}
@@ -84,7 +88,7 @@ export function EntraSai({ data, editing, isMonth, actions }: BoardProps) {
             />
           ))}
         </div>
-        <p className="total-line out">Juntos saem <b><Money cents={totals.sai} /></b></p>
+        <p className="total-line out">{solo ? 'Saem' : 'Juntos saem'} <b><Money cents={totals.sai} /></b></p>
         {isMonth && totals.sai > 0 && (
           <p className="conta">
             {totals.faltaPagar === 0 ? (
@@ -127,7 +131,7 @@ export function Board(props: BoardProps) {
   );
 }
 
-/* ---------------- Cartões do Caio e da Júlia ---------------- */
+/* ---------------- Cartões das pessoas ---------------- */
 
 function PersonCard(props: {
   person: Person;
@@ -141,7 +145,7 @@ function PersonCard(props: {
   const { person, kind, items, total, editing, isMonth, actions } = props;
   const showPaid = isMonth && kind === 'expense';
   return (
-    <div className={`card ${person.color}${editing ? ' editing' : ''}`}>
+    <div className={`card person ${person.color}${editing ? ' editing' : ''}`}>
       <header>
         <h3>{person.name}</h3>
         <span className="tot"><Money cents={total} /></span>
@@ -344,8 +348,8 @@ function ItemForm(props: {
 /* ---------------- Para onde vai a sobra ---------------- */
 
 export function SplitBar({ allocations, investir }: { allocations: Allocation[]; investir: number }) {
-  const parts = allocations.map((a) => ({ key: a.id, cls: colorClass[a.color], value: Math.max(0, a.amountCents) }));
-  parts.push({ key: 'investir', cls: 'k', value: Math.max(0, investir) });
+  const parts = allocations.map((a) => ({ key: a.id, cls: a.color, value: Math.max(0, a.amountCents) }));
+  parts.push({ key: 'investir', cls: 'ink', value: Math.max(0, investir) });
   const aria =
     'Divisão da sobra: ' +
     [...allocations.map((a) => `${a.label} ${R(a.amountCents)}`), `investir ${R(investir)}`].join(', ');
@@ -383,7 +387,7 @@ function Destinations({ allocations, totals, editing, actions }: { allocations: 
       {editing && !adding && (
         <button type="button" className="item add" onClick={() => setAdding(true)}>+ adicionar destino</button>
       )}
-      <div className={`item k${negative ? ' negative' : ''}`}>
+      <div className={`item ink${negative ? ' negative' : ''}`}>
         <p>Para investir</p>
         <strong><Money cents={totals.investir} /></strong>
         <small>{negative ? `A divisão passou da sobra em ${R(-totals.investir)}` : conta}</small>
@@ -413,7 +417,7 @@ function DestinationItem({ a, editing, actions }: { a: Allocation; editing: bool
   }
   return (
     <div
-      className={`item ${colorClass[a.color]}${editing ? ' clickable' : ''}${leaving ? ' leaving' : ''}`}
+      className={`item ${a.color}${editing ? ' clickable' : ''}${leaving ? ' leaving' : ''}`}
       onClick={editing && !leaving ? () => setOpen(true) : undefined}
       tabIndex={editing ? 0 : undefined}
       role={editing ? 'button' : undefined}
@@ -474,13 +478,13 @@ function AllocationForm(props: {
   };
 
   return (
-    <form className={`item editable ${colorClass[color]}`} onSubmit={submit} onKeyDown={(e) => e.key === 'Escape' && props.onCancel()}>
-      <input className="field" placeholder="Nome (ex.: Para a Júlia)" aria-label="Nome do destino" value={label} maxLength={60} autoFocus onChange={(e) => { setLabel(e.target.value); setErr(null); }} />
+    <form className={`item editable ${color}`} onSubmit={submit} onKeyDown={(e) => e.key === 'Escape' && props.onCancel()}>
+      <input className="field" placeholder="Nome (ex.: Reserva)" aria-label="Nome do destino" value={label} maxLength={60} autoFocus onChange={(e) => { setLabel(e.target.value); setErr(null); }} />
       <input className="field money" placeholder="0,00" aria-label="Valor" inputMode="decimal" value={amount} onChange={(e) => { setAmount(e.target.value); setErr(null); }} />
       <div className="row">
         <div className="dots" role="group" aria-label="Cor">
-          {(['pink', 'blue', 'ink'] as DestColor[]).map((c) => (
-            <button key={c} type="button" className={`dot ${colorClass[c]}`} aria-pressed={color === c} aria-label={{ pink: 'Rosa', blue: 'Azul', ink: 'Preto' }[c]} onClick={() => setColor(c)} />
+          {DEST_COLORS.map((c) => (
+            <button key={c} type="button" className={`dot ${c}`} aria-pressed={color === c} aria-label={PALETTE[c].name} onClick={() => setColor(c)} />
           ))}
         </div>
         {err && <small>{err}</small>}

@@ -25,7 +25,7 @@ export function MonthOverview({ data, ym }: { data: BoardData; ym: string }) {
         {people.map((p) => {
           const pp = totals.porPessoa[p.id] ?? { entra: 0, sai: 0 };
           return (
-            <Link key={p.id} to={`/m/${ym}/entra-sai`} className={`card tile ${p.color}`}>
+            <Link key={p.id} to={`/m/${ym}/entra-sai`} className={`card tile person ${p.color}`}>
               <p className="tile-k">{p.name}</p>
               <dl className="kv">
                 <div><dt>Entra</dt><dd><Money cents={pp.entra} /></dd></div>

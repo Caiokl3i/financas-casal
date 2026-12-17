@@ -1,12 +1,13 @@
 import { supabase } from './supabase';
 
 export type Kind = 'income' | 'expense';
-export type DestColor = 'pink' | 'blue' | 'ink';
+export type { DestColor, PersonColor } from './palette';
+import type { DestColor, PersonColor } from './palette';
 
 export interface Person {
   id: string;
   name: string;
-  color: 'blue' | 'pink';
+  color: PersonColor;
 }
 export interface Item {
   id: string;
