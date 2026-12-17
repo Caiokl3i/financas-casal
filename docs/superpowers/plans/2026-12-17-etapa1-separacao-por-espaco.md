@@ -30,7 +30,7 @@
 
 ---
 
-### Tarefa 1: Banco de teste local
+### Task 1 (Tarefa 1): Banco de teste local
 
 **Arquivos:**
 - Criar: `supabase/tests/auth_stub.sql`: esboço do que o Supabase fornece.
@@ -56,7 +56,7 @@
 
 ---
 
-### Tarefa 2: Espaços, ligação por usuário e RLS por espaço (`0007_spaces.sql`)
+### Task 2 (Tarefa 2): Espaços, ligação por usuário e RLS por espaço (`0007_spaces.sql`)
 
 **Arquivos:**
 - Criar: `supabase/migrations/0007_spaces.sql`
@@ -104,7 +104,7 @@
 
 ---
 
-### Tarefa 3: Mês e modelo fixo por espaço (`0008_space_months.sql`)
+### Task 3 (Tarefa 3): Mês e modelo fixo por espaço (`0008_space_months.sql`)
 
 **Arquivos:**
 - Criar: `supabase/migrations/0008_space_months.sql`
@@ -134,7 +134,7 @@
 
 ---
 
-### Tarefa 4: API por usuário e pessoas ativas no mês
+### Task 4 (Tarefa 4): API por usuário e pessoas ativas no mês
 
 **Arquivos:**
 - Criar: `apps/api/src/common/people.ts`, `apps/api/src/common/people.spec.ts`
@@ -159,7 +159,7 @@
 
 ---
 
-### Tarefa 5: Ensaio no projeto de teste e roteiro de produção
+### Task 5 (Tarefa 5): Ensaio no projeto de teste e roteiro de produção
 
 Tarefa feita **junto com o Caio**. Precisa de um projeto Supabase gratuito novo, criado por ele, e de liberar o acesso a esse projeto nesta sessão.
 
