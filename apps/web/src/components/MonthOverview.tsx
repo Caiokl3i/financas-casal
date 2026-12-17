@@ -2,13 +2,13 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import type { Board as BoardData } from '../lib/api';
 import { useAchievements, useShopping } from '../lib/lists';
-import { formatBRL } from '../lib/money';
+import { useFmt } from '../lib/privacy';
 import { Money, SplitBar, Summary } from './Board';
 
-const R = (c: number) => formatBRL(c);
 
 /** Aba "Mês": o resumo do mês num painel, com atalhos para as outras abas. */
 export function MonthOverview({ data, ym }: { data: BoardData; ym: string }) {
+  const { R } = useFmt();
   const { people, totals, allocations } = data;
   const shopping = useShopping();
   const goals = useAchievements('goal');

@@ -4,9 +4,9 @@ import { AccountLinks, TopBar } from '../components/TopBar';
 import type { Achievement, ShoppingItem } from '../lib/api';
 import { formatDate, ListActions, todayIso, useAchievements, useListActions, useShopping, useShoppingDone } from '../lib/lists';
 import { copy, type SpaceKind } from '../lib/copy';
-import { centsToInput, formatBRL, parseBRL } from '../lib/money';
+import { centsToInput, parseBRL } from '../lib/money';
+import { useFmt } from '../lib/privacy';
 
-const N = (c: number) => formatBRL(c, { symbol: false });
 
 /** Valor opcional: vazio vira null; texto inválido vira undefined (erro). */
 function parseOptionalBRL(s: string): number | null | undefined {
@@ -193,6 +193,7 @@ function RemoveButton({ name, onRemove }: { name: string; onRemove: () => void }
 }
 
 function ShoppingRow({ item, actions, kind, onBought }: { item: ShoppingItem; actions: ListActions; kind: SpaceKind; onBought?: () => void }) {
+  const { R, N } = useFmt();
   const [editing, setEditing] = useState(false);
   const [leaving, setLeaving] = useState(false);
 
@@ -221,7 +222,7 @@ function ShoppingRow({ item, actions, kind, onBought }: { item: ShoppingItem; ac
         type="button"
         className="label as-text"
         onClick={() => setEditing(true)}
-        aria-label={`Editar ${item.label}${value ? `, cerca de ${formatBRL(item.amountCents!)}` : ''}`}
+        aria-label={`Editar ${item.label}${value ? `, cerca de ${R(item.amountCents!)}` : ''}`}
       >
         <span>{item.label}</span>
       </button>
@@ -360,6 +361,7 @@ function AchievementsSection({ actions, kind }: { actions: ListActions; kind: Sp
 }
 
 function AchievementRow({ item, actions, kind, onWon }: { item: Achievement; actions: ListActions; kind: SpaceKind; onWon?: () => void }) {
+  const { R, N } = useFmt();
   const [editing, setEditing] = useState(false);
   const [leaving, setLeaving] = useState(false);
 
@@ -392,7 +394,7 @@ function AchievementRow({ item, actions, kind, onWon }: { item: Achievement; act
         type="button"
         className="label as-text win-label"
         onClick={() => setEditing(true)}
-        aria-label={`Editar ${item.title}${value ? `, ${formatBRL(item.amountCents!)}` : ''}`}
+        aria-label={`Editar ${item.title}${value ? `, ${R(item.amountCents!)}` : ''}`}
       >
         <span>{item.title}</span>
         {item.achieved && item.achievedOn && <small className="date">{formatDate(item.achievedOn)}</small>}

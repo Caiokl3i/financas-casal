@@ -250,8 +250,10 @@ button, input, select { font: inherit; color: inherit; }
 .topbar.scrolled { border-bottom-color: var(--ink); }
 .topbar-inner {
   max-width: var(--page-w); margin: 0 auto; padding: 10px 20px; min-height: 60px;
-  display: grid; grid-template-columns: 1fr auto; grid-template-areas: "center brand"; align-items: center; gap: 12px;
+  display: grid; grid-template-columns: 1fr auto auto; grid-template-areas: "center eye brand"; align-items: center; gap: 12px;
 }
+.topbar-inner > .eye { grid-area: eye; }
+.round.eye.on { background: var(--ink); color: var(--paper); }
 .topbar .center { grid-area: center; justify-self: start; min-width: 0; }
 .topbar .eyebrow { font-weight: 800; font-size: 22px; letter-spacing: -0.01em; }
 .brand-link { grid-area: brand; display: block; line-height: 0; border-radius: 10px; transition: transform .2s var(--ease); }
@@ -260,7 +262,7 @@ button, input, select { font: inherit; color: inherit; }
 .brand-link img { display: block; }
 .brand-symbol { width: 40px; height: 40px; }
 .brand-full { display: none !important; height: 46px; width: auto; }
-.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .desktop-only { display: none !important; }
 .actions.mobile-only { margin: -14px 0 26px; }
 .actions.mobile-only .pill { min-height: 38px; padding: 4px 14px; font-size: 15px; }

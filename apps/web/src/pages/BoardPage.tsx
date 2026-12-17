@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Board, EntraSai, SobraSection } from '../components/Board';
 import { MonthOverview } from '../components/MonthOverview';
+import { isTyping } from '../lib/keys';
 import { AccountLinks, TopBar } from '../components/TopBar';
 import { copy, type SpaceKind } from '../lib/copy';
 import { Mode, useBoard, useBoardActions } from '../lib/hooks';
@@ -35,11 +36,6 @@ export function TemplatePage({ kind = 'couple', firstYm }: { kind?: SpaceKind; f
   return <BoardPage mode={{ kind: 'template' }} section="modelo" kind={kind} firstYm={firstYm} />;
 }
 
-/** Não dispara atalho enquanto a pessoa digita num campo. */
-export function isTyping(target: EventTarget | null) {
-  const el = target as HTMLElement | null;
-  return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
-}
 
 function BoardPage({ mode, section, kind, firstYm }: { mode: Mode; section: MonthSection | 'modelo'; kind: SpaceKind; firstYm?: string }) {
   const [editing, setEditing] = useState(false);

@@ -2,17 +2,17 @@ import { FormEvent, useEffect, useRef, useState } from 'react';
 import type { Allocation, Board as BoardData, DestColor, Item, Kind, Person } from '../lib/api';
 import { copy, type SpaceKind } from '../lib/copy';
 import type { BoardActions } from '../lib/hooks';
-import { centsToInput, formatBRL, parseBRL } from '../lib/money';
+import { centsToInput, parseBRL } from '../lib/money';
+import { useFmt } from '../lib/privacy';
 import { monthLabel } from '../lib/months';
 import { PALETTE, PERSON_COLORS } from '../lib/palette';
 import { prefersReducedMotion, useAnimatedNumber } from '../lib/useAnimatedNumber';
 
-const R = (c: number) => formatBRL(c);
-const N = (c: number) => formatBRL(c, { symbol: false });
 /** Valor em R$ que "conta" suavemente até o novo número. */
 export function Money({ cents, symbol = true }: { cents: number; symbol?: boolean }) {
   const v = useAnimatedNumber(cents);
-  return <>{formatBRL(v, { symbol })}</>;
+  const { R, N } = useFmt();
+  return <>{symbol ? R(v) : N(v)}</>;
 }
 
 /** Espera a animação de saída antes de remover (ou remove na hora com movimento reduzido). */
@@ -125,6 +125,7 @@ export function EntraSai({ data, editing, isMonth, actions, kind = 'couple', fir
 
 /** O que sobra e para onde vai. */
 export function SobraSection({ data, editing, actions, heading = true }: Omit<BoardProps, 'isMonth'> & { heading?: boolean }) {
+  const { R, N } = useFmt();
   const { allocations, totals } = data;
   return (
     <section className={heading ? undefined : 'first'}>
@@ -187,6 +188,7 @@ function PersonCard(props: {
 }
 
 function ItemRow({ item, editing, showPaid, actions }: { item: Item; editing: boolean; showPaid: boolean; actions: BoardActions }) {
+  const { R, N } = useFmt();
   const [open, setOpen] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
   // "pago" muda na hora, sem esperar a resposta do servidor
@@ -222,7 +224,7 @@ function ItemRow({ item, editing, showPaid, actions }: { item: Item; editing: bo
       onClick={editing && !leaving ? () => setOpen(true) : undefined}
       tabIndex={editing ? 0 : undefined}
       onKeyDown={editing ? (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); setOpen(true); } } : undefined}
-      aria-label={editing ? `${label}, ${formatBRL(item.amountCents)}. Enter para editar` : undefined}
+      aria-label={editing ? `${label}, ${R(item.amountCents)}. Enter para editar` : undefined}
     >
       <span className="label">
         {showPaid && (
@@ -366,6 +368,7 @@ function ItemForm(props: {
 /* ---------------- Para onde vai a sobra ---------------- */
 
 export function SplitBar({ allocations, investir }: { allocations: Allocation[]; investir: number }) {
+  const { R, N } = useFmt();
   const parts = allocations.map((a) => ({ key: a.id, cls: a.color, value: Math.max(0, a.amountCents) }));
   parts.push({ key: 'investir', cls: 'ink', value: Math.max(0, investir) });
   const aria =
@@ -381,6 +384,7 @@ export function SplitBar({ allocations, investir }: { allocations: Allocation[];
 }
 
 function Destinations({ allocations, totals, editing, actions }: { allocations: Allocation[]; totals: BoardData['totals']; editing: boolean; actions: BoardActions }) {
+  const { R, N } = useFmt();
   const [adding, setAdding] = useState(false);
   useEffect(() => { if (!editing) setAdding(false); }, [editing]);
   const conta = [N(totals.sobra), ...allocations.map((a) => N(a.amountCents))].join(' − ');
@@ -415,6 +419,7 @@ function Destinations({ allocations, totals, editing, actions }: { allocations: 
 }
 
 function DestinationItem({ a, editing, actions }: { a: Allocation; editing: boolean; actions: BoardActions }) {
+  const { R, N } = useFmt();
   const [open, setOpen] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -439,7 +444,7 @@ function DestinationItem({ a, editing, actions }: { a: Allocation; editing: bool
       onClick={editing && !leaving ? () => setOpen(true) : undefined}
       tabIndex={editing ? 0 : undefined}
       role={editing ? 'button' : undefined}
-      aria-label={editing ? `${a.label}, ${formatBRL(a.amountCents)}. Enter para editar` : undefined}
+      aria-label={editing ? `${a.label}, ${R(a.amountCents)}. Enter para editar` : undefined}
       onKeyDown={editing ? (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); setOpen(true); } } : undefined}
     >
       <div className="row">
