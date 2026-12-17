@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { themeColors, themeVars } from './theme';
+import { CONTRAST_PAIR, themeColors, themeVars } from './theme';
 
 describe('tema pelas cores das pessoas', () => {
   it('azul e rosa dá o visual original', () => {
@@ -9,7 +9,11 @@ describe('tema pelas cores das pessoas', () => {
     });
   });
   it('casal verde e roxo', () => expect(themeColors(['green', 'purple'])).toEqual(['green', 'purple']));
-  it('sozinho amarelo usa rosa como 2ª cor', () => expect(themeColors(['yellow'])).toEqual(['yellow', 'pink']));
+  it('sozinho verde usa roxo como 2ª cor', () => expect(themeColors(['green'])).toEqual(['green', 'purple']));
+  it('sozinho amarelo usa roxo como 2ª cor', () => expect(themeColors(['yellow'])).toEqual(['yellow', 'purple']));
   it('sozinho rosa usa azul como 2ª cor', () => expect(themeColors(['pink'])).toEqual(['pink', 'blue']));
+  it('sozinho, a 2ª cor nunca é a mesma da pessoa', () => {
+    for (const [c, pair] of Object.entries(CONTRAST_PAIR)) expect(pair, c).not.toBe(c);
+  });
   it('sem pessoas, azul e rosa', () => expect(themeColors([])).toEqual(['blue', 'pink']));
 });

@@ -1,14 +1,24 @@
 import { PALETTE, type PersonColor } from './palette';
 
+/** Sozinho, a 2ª cor da casa (o "Sai", as conquistas) é a que mais contrasta com a sua. */
+export const CONTRAST_PAIR: Record<PersonColor, PersonColor> = {
+  blue: 'orange',
+  pink: 'blue',
+  green: 'purple',
+  orange: 'blue',
+  purple: 'yellow',
+  yellow: 'purple',
+};
+
 /**
  * As cores "da casa" (resumo Entra/Sai, barra de contas, listas, marcações) seguem as pessoas:
- * a 1ª pessoa ocupa o lugar do azul e a 2ª o do rosa. Sozinho, a 2ª cor é a primeira da paleta
- * diferente da sua (rosa, ou azul se você for rosa). Azul + rosa = o visual original.
+ * a 1ª pessoa ocupa o lugar do azul e a 2ª o do rosa. Sozinho, a 2ª cor é a que contrasta com
+ * a sua (CONTRAST_PAIR). Casal azul + rosa = o visual original.
  */
 export function themeColors(people: PersonColor[]): [PersonColor, PersonColor] {
   const first = people[0] ?? 'blue';
   // As duas pessoas de um espaço nunca têm a mesma cor (regra do banco).
-  const second = people[1] ?? (first === 'pink' ? 'blue' : 'pink');
+  const second = people[1] ?? (people.length ? CONTRAST_PAIR[first] : 'pink');
   return [first, second];
 }
 
