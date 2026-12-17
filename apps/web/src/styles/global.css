@@ -18,13 +18,13 @@
   --blue: #2B50FF;
   --blue-on: #FFFFFF;
   --blue-soft-light: #DCE3FF;
-  --blue-soft-dark: #222A4F;
+  --blue-soft-dark: #2A2E50;
   --blue-text-light: #2B50FF;
-  --blue-text-dark: #6681FF;
+  --blue-text-dark: #7088FF;
   --pink: #FF5CA3;
   --pink-on: #0A0A0A;
   --pink-soft-light: #FFE0EE;
-  --pink-soft-dark: #502C3A;
+  --pink-soft-dark: #59303B;
   --pink-text-light: #B84275;
   --pink-text-dark: #FF5CA3;
   --blue-soft: var(--blue-soft-light);
@@ -47,34 +47,34 @@
 
 /* ===== Modo escuro =====
    Ligado por data-theme="dark" no <html> (lib/appearance.ts: Automático segue o sistema).
-   A cara do CaJu, mais suave: fundo quase preto, cartões grafite, bordas grafite discretas,
+   A cara do CaJu em tons quentes: fundo marrom-café, cartões chocolate, texto bege, bordas marrom,
    sombra dura preta (ou na cor da pessoa, nos cartões que já usam) e o estado ativo na cor da
    1ª pessoa. Valores conferidos em src/lib/contrast.test.ts e repetidos de src/lib/palette.ts. */
 :root[data-theme="dark"] {
-  --paper: #121212;
-  --white: #1E1E1E;
-  --ink: #EDEDEA;
-  --muted: #A3A29C;
-  --line: #6E6D68;
-  --shadow: #000000;
+  --paper: #1C1814;
+  --white: #2A241E;
+  --ink: #EFE7DA;
+  --muted: #B8AC9B;
+  --line: #857868;
+  --shadow: #0D0B09;
   --inv: var(--blue);
   --inv-on: var(--blue-on);
-  --tile-strong: #2A2A28;
-  --tile-strong-on: #EDEDEA;
-  --rule: #3A3A38;
-  --field-bg: rgba(18, 18, 18, .88);
+  --tile-strong: #3A322A;
+  --tile-strong-on: #EFE7DA;
+  --rule: #4A4037;
+  --field-bg: rgba(28, 24, 20, .88);
   --blue-soft: var(--blue-soft-dark);
   --pink-soft: var(--pink-soft-dark);
   --focus: var(--blue-text-dark);
   color-scheme: dark;
 }
-[data-theme="dark"] .blue   { --c-soft: #222A4F; }
-[data-theme="dark"] .pink   { --c-soft: #502C3A; }
-[data-theme="dark"] .green  { --c-soft: #184032; }
-[data-theme="dark"] .orange { --c-soft: #50331C; }
-[data-theme="dark"] .purple { --c-soft: #33294F; }
-[data-theme="dark"] .yellow { --c-soft: #504317; }
-[data-theme="dark"] .ink    { --c-soft: #2A2A28; }
+[data-theme="dark"] .blue   { --c-soft: #2A2E50; }
+[data-theme="dark"] .pink   { --c-soft: #59303B; }
+[data-theme="dark"] .green  { --c-soft: #214333; }
+[data-theme="dark"] .orange { --c-soft: #59371D; }
+[data-theme="dark"] .purple { --c-soft: #3C2D50; }
+[data-theme="dark"] .yellow { --c-soft: #594717; }
+[data-theme="dark"] .ink    { --c-soft: #3A322A; }
 /* Logo: versão com o nome em creme no escuro (components/Logo.tsx) */
 img.logo-dark { display: none !important; }
 [data-theme="dark"] img.logo-light { display: none !important; }
