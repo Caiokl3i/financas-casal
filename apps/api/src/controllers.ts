@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { BudgetService } from './budget.service';
 import { Current, Ctx, forgetToken, NoSpace, Public } from './auth';
+import type { PersonColor } from './common/people';
 import { meView } from './common/space';
 import { HttpException, HttpStatus, NotFoundException } from '@nestjs/common';
 import { raise, unwrap } from './supabase';
@@ -37,7 +38,11 @@ export class AppController {
 
   @NoSpace()
   @Get('me')
-  async me(@Current() { sb, user, person }: Ctx) {
+  async me(@Current() { sb, user }: Ctx) {
+    // Lê a pessoa direto do banco: o cache do guard pode estar desatualizado após editar nome ou cor.
+    const person = unwrap(
+      await sb.from('people').select('id, name, color').eq('user_id', user.id).maybeSingle(),
+    ) as { id: string; name: string; color: PersonColor } | null;
     const space = person ? unwrap(await sb.from('spaces').select('id, kind').maybeSingle()) : null;
     return meView(user, person, space as { id: string; kind: 'solo' | 'couple' } | null);
   }
@@ -61,7 +66,7 @@ export class AppController {
   }
 
   @Patch('people/:id')
-  async updatePerson(@Current() { sb }: Ctx, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdatePersonDto) {
+  async updatePerson(@Current() { sb, token }: Ctx, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdatePersonDto) {
     const patch: Record<string, string> = {};
     if (dto.name !== undefined) patch.name = dto.name;
     if (dto.color !== undefined) patch.color = dto.color;
@@ -77,6 +82,7 @@ export class AppController {
       raise(res.error);
     }
     if (!res.data?.length) throw new NotFoundException('Pessoa não encontrada');
+    forgetToken(token);
     return res.data[0];
   }
 
