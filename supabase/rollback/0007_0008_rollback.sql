@@ -16,7 +16,9 @@
 --     e o gatilho link_person_on_signup;
 --   * as cores continuam como `text` (a API antiga só usa blue, pink e ink);
 --   * space_id continua com default current_space_id(), então os inserts da
---     API antiga seguem preenchendo o espaço sozinhos.
+--     API antiga seguem preenchendo o espaço sozinhos;
+--   * as ligações por (coluna, space_id) da 0007 (item 5.6): com um espaço só,
+--     toda ligação já é dentro do mesmo espaço, e o "ao apagar" é o mesmo de antes.
 
 begin;
 

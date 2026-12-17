@@ -32,9 +32,29 @@ alter table public.shopping_items    enable trigger user;
 alter table public.achievements      enable trigger user;
 alter table public.template_items    enable trigger user;
 
+-- Conferência "antes" (banco em 0006), guardada num arquivo.
+\set pasta `mktemp -d`
+\o :pasta/antes.txt
+\ir conferencia.sql
+\o
+
 -- Migrações novas -------------------------------------------------------------
 \ir ../migrations/0007_spaces.sql
 \ir ../migrations/0008_space_months.sql
+
+-- Conferência "depois": idêntica à de antes (inclusive os md5 de cada tabela).
+\o :pasta/depois.txt
+\ir conferencia.sql
+\o
+\set iguais `cmp -s :pasta/antes.txt :pasta/depois.txt && echo 1 || echo 0`
+\set limpeza `rm -rf :pasta`
+\if :iguais
+\else
+  do $$ begin raise exception 'conferência mudou com a migração'; end $$;
+\endif
+
+-- Segurança por linha como esperado.
+\ir conferencia_rls.sql
 
 do $$
 declare r record;

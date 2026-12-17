@@ -2,6 +2,8 @@
 -- trabalhar só no espaço de quem chama, respeitando o mês de início (starts_on) de cada pessoa.
 -- Continuam `security invoker`: a RLS "só o meu espaço" (0007) já limita o acesso.
 
+begin;
+
 -- 1) ensure_month: um mês por (espaço, ref_month), com o modelo do espaço.
 create or replace function public.ensure_month(p_ref date)
 returns uuid
@@ -125,3 +127,5 @@ begin
   end if;
 end;
 $$;
+
+commit;

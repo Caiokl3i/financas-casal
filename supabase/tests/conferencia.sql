@@ -3,6 +3,7 @@
 -- nem spaces: roda igual ANTES e DEPOIS de 0007/0008, e a saída tem de ser idêntica.
 -- Rode como administrador (SQL Editor), que não é filtrado pela segurança por linha.
 -- Colunas: bloco · chave · v1 · v2 · v3 · v4 · v5 (o significado está em "legenda").
+-- No bloco "md5" a chave traz o nome da tabela e a impressão digital do conteúdo dela.
 
 select * from (
   select 1 as o, 'legenda'::text as bloco, 'mes: receitas, despesas, pagos, destinos soma, destinos qtd' as chave,
@@ -44,6 +45,44 @@ select * from (
     union all select 'month_allocations',    count(*) from public.month_allocations
     union all select 'shopping_items',       count(*) from public.shopping_items
     union all select 'achievements',         count(*) from public.achievements
+  ) t
+  union all
+  -- 7) Impressão digital (md5) do conteúdo de cada tabela, linha a linha, em ordem de id:
+  --    qualquer valor mudado (nome, cor, valor, pago, ligação, updated_at...) muda o md5.
+  select 7, 'md5', t.nome || ' ' || t.h, null, null, null, null, null from (
+    select 'people' as nome, md5(coalesce(string_agg(row(id, name, color::text, email, position)::text,
+                                          E'\n' order by id), '')) as h
+      from public.people
+    union all
+    select 'template_items', md5(coalesce(string_agg(row(id, person_id, kind::text, description, amount_cents,
+                                          position, extract(epoch from updated_at))::text, E'\n' order by id), ''))
+      from public.template_items
+    union all
+    select 'template_allocations', md5(coalesce(string_agg(row(id, label, amount_cents, color::text, position,
+                                          extract(epoch from updated_at))::text, E'\n' order by id), ''))
+      from public.template_allocations
+    union all
+    select 'months', md5(coalesce(string_agg(row(id, ref_month, created_by)::text, E'\n' order by id), ''))
+      from public.months
+    union all
+    select 'month_items', md5(coalesce(string_agg(row(id, month_id, person_id, kind::text, description, amount_cents,
+                                          paid, extract(epoch from paid_at), position, template_item_id,
+                                          extract(epoch from updated_at))::text, E'\n' order by id), ''))
+      from public.month_items
+    union all
+    select 'month_allocations', md5(coalesce(string_agg(row(id, month_id, label, amount_cents, color::text, position,
+                                          template_allocation_id, extract(epoch from updated_at))::text,
+                                          E'\n' order by id), ''))
+      from public.month_allocations
+    union all
+    select 'shopping_items', md5(coalesce(string_agg(row(id, label, amount_cents, done, extract(epoch from done_at),
+                                          position, extract(epoch from updated_at))::text, E'\n' order by id), ''))
+      from public.shopping_items
+    union all
+    select 'achievements', md5(coalesce(string_agg(row(id, title, amount_cents, achieved, achieved_on, position,
+                                          shopping_item_id, extract(epoch from updated_at))::text,
+                                          E'\n' order by id), ''))
+      from public.achievements
   ) t
 ) r
 order by o, chave;

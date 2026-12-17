@@ -2,19 +2,36 @@
 -- e-mail, ensure_month e RLS de 0001/0004/0005) tem de voltar a funcionar.
 -- Caio: 00000000-0000-0000-0000-0000000000c1
 
--- Conferência roda com as migrações aplicadas (antes da reversão).
-\ir conferencia.sql
-
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000c1', 'caio.victor.santos12@gmail.com');
 
 insert into public.shopping_items (label, amount_cents, space_id)
 select 'Sofá', 100000, space_id from public.people where email = 'caio.victor.santos12@gmail.com';
 
+-- Conferência com as migrações aplicadas (antes da reversão), guardada num arquivo.
+\set pasta `mktemp -d`
+\o :pasta/antes.txt
+\ir conferencia.sql
+\o
+
 \ir ../rollback/0007_0008_rollback.sql
 
--- Conferência também roda depois da reversão.
+-- Conferência depois da reversão: tem de sair idêntica (a reversão não mexe em dados).
+\o :pasta/depois.txt
 \ir conferencia.sql
+\o
+\set iguais `cmp -s :pasta/antes.txt :pasta/depois.txt && echo 1 || echo 0`
+\set linhas `grep -c md5 :pasta/depois.txt`
+\set limpeza `rm -rf :pasta`
+\if :iguais
+\else
+  do $$ begin raise exception 'conferência mudou com a reversão'; end $$;
+\endif
+select :linhas = 8 as tem_md5 \gset
+\if :tem_md5
+\else
+  do $$ begin raise exception 'conferência sem as 8 linhas de md5'; end $$;
+\endif
 
 begin;
 set local role authenticated;
