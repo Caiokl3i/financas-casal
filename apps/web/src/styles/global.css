@@ -215,7 +215,7 @@ button, input, select { font: inherit; color: inherit; }
 
 /* Login */
 .login { max-width: 460px; }
-.login .card { padding: 22px; }
+.login .card, .settings .card { padding: 22px; }
 .tabs { display: flex; gap: 10px; margin-bottom: 22px; }
 .form { display: grid; gap: 14px; }
 .form label { display: grid; gap: 6px; font-weight: 600; }

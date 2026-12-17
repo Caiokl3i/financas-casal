@@ -12,7 +12,7 @@ export function SettingsPage({ me }: { me: MeView }) {
   return (
     <>
       <TopBar title="Ajustes" />
-      <main>
+      <main className="settings">
         <h1>Ajustes</h1>
         <p className="lede">Nome e cor de cada pessoa no quadro.</p>
         <AccountLinks className="mobile-only" />

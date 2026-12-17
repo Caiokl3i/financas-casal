@@ -31,8 +31,8 @@
 
 Durante a implementação três decisões mudaram em relação ao plano original:
 
-1. **Sem Prisma e sem senha do banco.** A API (NestJS) fala com o Supabase via `@supabase/supabase-js` usando só a *publishable key* + o token do usuário logado. Quem protege os dados são as regras **RLS** do Postgres: só Caio e Júlia (e-mails cadastrados em `people`) leem e escrevem. Nenhum segredo fica na Vercel.
-2. **Primeiro acesso pelo site.** Não é preciso criar usuários no painel do Supabase. Na tela de login há a aba **"Primeiro acesso"**: a API chama a função `public.first_access(email, senha)`, que só aceita os e-mails da tabela `people` e só uma vez por e-mail (a conta nasce confirmada, sem e-mail de confirmação). Um gatilho em `auth.users` bloqueia qualquer cadastro de outro e-mail.
+1. **Sem Prisma e sem senha do banco.** A API (NestJS) fala com o Supabase via `@supabase/supabase-js` usando só a *publishable key* + o token do usuário logado. Quem protege os dados são as regras **RLS** do Postgres: cada pessoa só lê e escreve no próprio espaço. Nenhum segredo fica na Vercel.
+2. **Cadastro aberto (etapa 2, migração 0009).** Qualquer pessoa cria conta na aba **"Criar conta"** do login (`supabase.auth.signUp`, sem confirmação de e-mail por enquanto; senha de 8+ caracteres). Depois, em **/montar**, escolhe "Só eu" ou "Eu e mais alguém", nomes e cores, e o banco cria o espaço pela função `public.create_space`. Em **/ajustes** cada um muda o próprio nome e cor (e os da outra pessoa enquanto ela não tiver login). A outra pessoa do casal ainda não entra com login próprio: o convite por link é a etapa 3. O antigo "Primeiro acesso" (`first_access`) e o bloqueio de cadastro foram removidos.
 3. **Sem pacote compartilhado / workspaces.** `apps/api` e `apps/web` são independentes (deploy mais simples). O cálculo dos totais existe na API (`apps/api/src/common/totals.ts`) e uma cópia no front (`apps/web/src/lib/api.ts`) só para atualizar a tela na hora.
 
 Estrutura real:
@@ -46,15 +46,18 @@ supabase/migrations/0005_lists.sql  lista de compras (shopping_items) e conquist
 supabase/migrations/0006_goals.sql  metas em conquistas (achievements.achieved = false)
 supabase/migrations/0007_spaces.sql  espaços: cada dado pertence a um espaço; RLS só o próprio espaço; pessoa ligada ao usuário (user_id)
 supabase/migrations/0008_space_months.sql  mês e modelo fixo por espaço, respeitando o mês de início (starts_on) de cada pessoa
+supabase/migrations/0009_signup.sql  cadastro aberto, create_space(), pessoa edita só nome e cor, sem TRUNCATE para usuários
 apps/api/src/main.ts                entrada (Vercel preset NestJS)
 apps/api/src/auth.ts                AuthGuard (valida token no Supabase e confere `people`)
 apps/api/src/supabase.ts            clientes supabase-js e conversão de erros
 apps/api/src/budget.service.ts      regras de mês, modelo, itens e destinos
 apps/api/src/lists.service.ts       lista de compras e conquistas (paginadas de 10 em 10)
-apps/api/src/controllers.ts         rotas (seção 8.2) + POST /auth/first-access
+apps/api/src/controllers.ts         rotas (seção 8.2) + GET /me, POST /spaces, PATCH /people/:id
 apps/web/src/styles/global.css      CSS do artefato + elementos novos
 apps/web/src/components/Board.tsx   resumo, cartões, linhas, divisão da sobra
-apps/web/src/pages/                 LoginPage, BoardPage (abas do mês e modelo), ListsPage (Compras e Conquistas)
+apps/web/src/pages/                 LoginPage (Entrar / Criar conta), SetupPage (/montar), SettingsPage (/ajustes), BoardPage, ListsPage
+apps/web/src/lib/palette.ts          as 6 cores (azul, rosa, verde, laranja, roxo, amarelo) + preto nos destinos
+apps/web/src/lib/copy.ts             textos no singular (sozinho) e no plural (casal)
 apps/web/src/components/TabBar.tsx  abas: barra embaixo no celular, trilho de ícones à direita no PC
 apps/web/src/components/TopBar.tsx  barra de cima grudada no topo com a troca de mês ‹ Dez 2026 ›
 ```
@@ -68,7 +71,7 @@ Variáveis de ambiente (todas públicas):
 
 Rodar localmente: `cd apps/api && npm i && npm run build && node --env-file=.env dist/main.js` e `cd apps/web && npm i && npm run dev` (copiar os `.env.example`). Testes: `npm test` em cada app; banco: `bash supabase/tests/run.sh` (Postgres 16 local temporário).
 
-Migrações: aplicadas no projeto Supabase **Finance-lovers** (`pynxfpvelswhzdudfuhb`), até a 0008 (0007 e 0008 aplicadas juntas em 17/12/2026, depois de ensaio no projeto `caju-teste`, conforme `docs/superpowers/runbooks/etapa1-migracao.md`); para recriar em outro projeto, rodar os SQL de `supabase/migrations` em ordem no SQL Editor.
+Migrações: aplicadas no projeto Supabase **Finance-lovers** (`pynxfpvelswhzdudfuhb`), até a 0008 (0007 e 0008 aplicadas juntas em 17/12/2026, depois de ensaio no projeto `caju-teste`, conforme `docs/superpowers/runbooks/etapa1-migracao.md`). A 0009 (etapa 2) segue `docs/superpowers/runbooks/etapa2-cadastro.md`; para recriar em outro projeto, rodar os SQL de `supabase/migrations` em ordem no SQL Editor.
 
 ---
 
