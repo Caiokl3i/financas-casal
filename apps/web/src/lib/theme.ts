@@ -16,11 +16,17 @@ export function themeVars(people: PersonColor[]): Record<string, string> {
   const [a, b] = themeColors(people);
   return {
     '--blue': PALETTE[a].hex,
-    '--blue-soft': PALETTE[a].soft,
+    '--blue-soft-light': PALETTE[a].soft,
+    '--blue-soft-dark': PALETTE[a].softDark,
     '--blue-on': PALETTE[a].on,
+    '--blue-text-light': PALETTE[a].textLight,
+    '--blue-text-dark': PALETTE[a].textDark,
     '--pink': PALETTE[b].hex,
-    '--pink-soft': PALETTE[b].soft,
+    '--pink-soft-light': PALETTE[b].soft,
+    '--pink-soft-dark': PALETTE[b].softDark,
     '--pink-on': PALETTE[b].on,
+    '--pink-text-light': PALETTE[b].textLight,
+    '--pink-text-dark': PALETTE[b].textDark,
   };
 }
 

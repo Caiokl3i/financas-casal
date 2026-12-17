@@ -6,6 +6,7 @@ import { api, type MeView, type Person, type PersonColor } from '../lib/api';
 import { PALETTE, PERSON_COLORS } from '../lib/palette';
 import { usePendingInvites, usePeople } from '../lib/hooks';
 import { addMonths, currentYm, monthLabel } from '../lib/months';
+import { setAppearance, useAppearance, type Appearance } from '../lib/appearance';
 
 export function SettingsPage({ me }: { me: MeView }) {
   const { data: people, isLoading, error } = usePeople();
@@ -28,6 +29,7 @@ export function SettingsPage({ me }: { me: MeView }) {
         {me.space?.kind === 'solo' && me.space.canInvite && people && (
           <AddPersonCard firstYm={me.space.startsOn.slice(0, 7)} taken={people.map((p) => p.color)} />
         )}
+        <AppearanceCard />
         </div>
       </main>
     </>
@@ -168,6 +170,39 @@ function InviteBox({ person }: { person: Person }) {
             </button>
           )}
         </div>
+      </div>
+    </div>
+  );
+}
+
+const APPEARANCES: { value: Appearance; label: string }[] = [
+  { value: 'auto', label: 'Automático' },
+  { value: 'light', label: 'Claro' },
+  { value: 'dark', label: 'Escuro' },
+];
+
+/** Claro, escuro ou igual ao sistema. Vale só para este aparelho. */
+function AppearanceCard() {
+  const current = useAppearance();
+  return (
+    <div className="card" style={{ marginBottom: 18 }}>
+      <div className="form">
+        <strong id="aparencia">Aparência</strong>
+        <div className="tabs" role="radiogroup" aria-labelledby="aparencia" style={{ margin: 0, flexWrap: 'wrap' }}>
+          {APPEARANCES.map(({ value, label }) => (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={current === value}
+              className={`pill${current === value ? ' on' : ''}`}
+              onClick={() => setAppearance(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <p className="hint" style={{ margin: 0 }}>Automático segue o modo claro ou escuro do celular ou computador. Vale só para este aparelho.</p>
       </div>
     </div>
   );

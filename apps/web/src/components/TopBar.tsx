@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Eye, EyeOff } from 'lucide-react';
 import { isTyping } from '../lib/keys';
+import { Logo } from './Logo';
 import { setValuesHidden, useValuesHidden, valuesHidden } from '../lib/privacy';
 import { supabase } from '../lib/supabase';
 import { monthLabel, monthShort } from '../lib/months';
@@ -88,7 +89,7 @@ export function TopBar({ month, title, showModelo = true }: { month?: MonthNav; 
       <div className="topbar-inner">
         <Link className="brand-link" to="/" aria-label="CaJu, ir para o mês atual">
           <img className="brand-symbol" src="/caju-symbol.svg" alt="" width="40" height="40" />
-          <img className="brand-full" src="/caju-logo.svg" alt="" width="132" height="50" />
+          <span className="brand-full"><Logo width={132} height={50} /></span>
         </Link>
         <div className="center">{month ? <MonthSwitcher {...month} /> : <span className="eyebrow">{title}</span>}</div>
         <HideValuesButton className="mobile-only" />

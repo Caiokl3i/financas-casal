@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { authErrorMessage } from '../lib/account';
+import { Logo } from '../components/Logo';
 
 export function LoginPage() {
   const [tab, setTab] = useState<'login' | 'signup'>('login');
@@ -42,7 +43,7 @@ export function LoginPage() {
 
   return (
     <main className="login">
-      <img className="brand" src="/caju-logo.svg" alt="CaJu" width="169" height="64" />
+      <Logo className="brand" alt="CaJu" width={169} height={64} />
       <h1>Seu dinheiro do mês</h1>
       <p className="lede">Veja quanto entra, quanto sai e o que sobra.</p>
 

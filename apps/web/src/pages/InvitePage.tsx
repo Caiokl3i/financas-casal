@@ -7,6 +7,7 @@ import { authErrorMessage } from '../lib/account';
 import { useMe, useSession } from '../lib/hooks';
 import { currentYm } from '../lib/months';
 import { supabase } from '../lib/supabase';
+import { Logo } from '../components/Logo';
 
 /**
  * `/convite#<token>`: o token vai depois do `#`, que o navegador não manda ao servidor
@@ -52,7 +53,7 @@ export function InvitePage() {
 
   return (
     <main className="login">
-      <img className="brand" src="/caju-logo.svg" alt="CaJu" width="169" height="64" />
+      <Logo className="brand" alt="CaJu" width={169} height={64} />
       <h1>
         {info.data?.status === 'ok' && info.data.inviter
           ? `${info.data.inviter} te convidou para dividir o orçamento no CaJu`

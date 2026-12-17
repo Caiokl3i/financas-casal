@@ -7,6 +7,7 @@ import { PERSON_COLORS } from '../lib/palette';
 import { validateSetup, type SetupForm } from '../lib/account';
 import { currentYm } from '../lib/months';
 import { supabase } from '../lib/supabase';
+import { Logo } from '../components/Logo';
 
 export function SetupPage() {
   const qc = useQueryClient();
@@ -65,7 +66,7 @@ export function SetupPage() {
 
   return (
     <main className="login setup">
-      <img className="brand" src="/caju-logo.svg" alt="CaJu" width="169" height="64" />
+      <Logo className="brand" alt="CaJu" width={169} height={64} />
       <h1>Vamos montar seu espaço</h1>
 
       <div className="tabs" role="radiogroup" aria-label="Quem vai usar">
