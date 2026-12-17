@@ -2,6 +2,9 @@
 export type PersonColor = 'blue' | 'pink' | 'green' | 'orange' | 'purple' | 'yellow';
 export type DestColor = PersonColor | 'ink';
 
+export const PERSON_COLORS: readonly PersonColor[] = ['blue', 'pink', 'green', 'orange', 'purple', 'yellow'];
+export const DEST_COLORS: readonly DestColor[] = [...PERSON_COLORS, 'ink'];
+
 /**
  * Pessoas ativas num mês: só quem já começou (`startsOn <= ref`).
  * Com `ref` nulo (modelo fixo), todas. Datas `AAAA-MM-01`, comparação de texto.

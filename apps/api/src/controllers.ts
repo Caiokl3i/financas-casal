@@ -1,16 +1,19 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { BudgetService } from './budget.service';
-import { Current, Ctx, Public } from './auth';
-import { anonClient, unwrap } from './supabase';
+import { Current, Ctx, forgetToken, NoSpace, Public } from './auth';
+import { meView } from './common/space';
+import { HttpException, HttpStatus, NotFoundException } from '@nestjs/common';
+import { raise, unwrap } from './supabase';
 import {
   CreateAchievementDto,
   CreateAllocationDto,
   CreateItemDto,
   CreateShoppingDto,
-  FirstAccessDto,
+  CreateSpaceDto,
   UpdateAchievementDto,
   UpdateAllocationDto,
   UpdateItemDto,
+  UpdatePersonDto,
   UpdateShoppingDto,
 } from './dto';
 import { ListsService } from './lists.service';
@@ -32,18 +35,49 @@ export class AppController {
     return { ok: true };
   }
 
-  /** Primeiro acesso: cria a senha de um dos e-mails liberados. */
-  @Public()
-  @Post('auth/first-access')
-  @HttpCode(201)
-  async firstAccess(@Body() dto: FirstAccessDto) {
-    unwrap(await anonClient().rpc('first_access', { p_email: dto.email, p_password: dto.password }));
-    return { ok: true };
+  @NoSpace()
+  @Get('me')
+  async me(@Current() { sb, user, person }: Ctx) {
+    const space = person ? unwrap(await sb.from('spaces').select('id, kind').maybeSingle()) : null;
+    return meView(user, person, space as { id: string; kind: 'solo' | 'couple' } | null);
   }
 
-  @Get('me')
-  me(@Current() { person }: Ctx) {
-    return { id: person.id, name: person.name, color: person.color, email: person.email };
+  /** Monta o espaço (sozinho ou casal) de quem acabou de criar a conta. */
+  @NoSpace()
+  @Post('spaces')
+  @HttpCode(201)
+  async createSpace(@Current() { sb, token }: Ctx, @Body() dto: CreateSpaceDto) {
+    const spaceId = unwrap(
+      await sb.rpc('create_space', {
+        p_kind: dto.kind,
+        p_my_name: dto.me.name,
+        p_my_color: dto.me.color,
+        p_partner_name: dto.partner?.name ?? null,
+        p_partner_color: dto.partner?.color ?? null,
+      }),
+    ) as string;
+    forgetToken(token);
+    return { spaceId };
+  }
+
+  @Patch('people/:id')
+  async updatePerson(@Current() { sb }: Ctx, @Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdatePersonDto) {
+    const patch: Record<string, string> = {};
+    if (dto.name !== undefined) patch.name = dto.name;
+    if (dto.color !== undefined) patch.color = dto.color;
+    if (Object.keys(patch).length === 0) throw new HttpException('Nada para alterar', HttpStatus.BAD_REQUEST);
+    const res = await sb.from('people').update(patch).eq('id', id).select('id, name, color');
+    if (res.error) {
+      if (res.error.code === '23505') {
+        throw new HttpException(
+          { statusCode: HttpStatus.CONFLICT, message: 'Essa cor já é da outra pessoa' },
+          HttpStatus.CONFLICT,
+        );
+      }
+      raise(res.error);
+    }
+    if (!res.data?.length) throw new NotFoundException('Pessoa não encontrada');
+    return res.data[0];
   }
 
   @Get('people')

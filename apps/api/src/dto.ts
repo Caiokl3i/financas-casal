@@ -1,7 +1,7 @@
-import { Transform } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
-  IsEmail,
+  IsDefined,
   IsIn,
   IsInt,
   IsISO8601,
@@ -13,22 +13,69 @@ import {
   MaxLength,
   Min,
   MinLength,
+  ValidateIf,
+  ValidateNested,
+  ValidationArguments,
+  ValidatorConstraint,
+  ValidatorConstraintInterface,
+  Validate,
 } from 'class-validator';
+import { DEST_COLORS, DestColor, PERSON_COLORS, PersonColor } from './common/people';
 
 const MAX_CENTS = 100_000_000; // R$ 1 milhão
 const trimOrNull = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? (value.trim() === '' ? null : value.trim()) : value;
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 
-export class FirstAccessDto {
-  @IsEmail({}, { message: 'E-mail inválido' })
-  @Transform(trim)
-  email: string;
-
+export class PersonInputDto {
   @IsString()
-  @MinLength(8, { message: 'A senha precisa ter pelo menos 8 caracteres' })
-  @MaxLength(72)
-  password: string;
+  @MinLength(1, { message: 'Nome precisa ter de 1 a 40 letras' })
+  @MaxLength(40, { message: 'Nome precisa ter de 1 a 40 letras' })
+  @Transform(trim)
+  name: string;
+
+  @IsIn(PERSON_COLORS, { message: 'Escolha uma cor' })
+  color: PersonColor;
+}
+
+@ValidatorConstraint({ name: 'soloSemParceiro', async: false })
+class SoloSemParceiro implements ValidatorConstraintInterface {
+  validate(value: unknown, args: ValidationArguments) {
+    return (args.object as CreateSpaceDto).kind !== 'solo' || value === undefined || value === null;
+  }
+  defaultMessage() {
+    return 'Espaço só seu não tem outra pessoa';
+  }
+}
+
+export class CreateSpaceDto {
+  @IsIn(['solo', 'couple'])
+  kind: 'solo' | 'couple';
+
+  @ValidateNested()
+  @Type(() => PersonInputDto)
+  @IsDefined()
+  me: PersonInputDto;
+
+  @Validate(SoloSemParceiro)
+  @ValidateIf((o: CreateSpaceDto) => o.kind === 'couple' || (o.partner !== undefined && o.partner !== null))
+  @IsDefined({ message: 'Dados do casal incompletos' })
+  @ValidateNested()
+  @Type(() => PersonInputDto)
+  partner?: PersonInputDto;
+}
+
+export class UpdatePersonDto {
+  @IsOptional()
+  @IsString()
+  @MinLength(1, { message: 'Nome precisa ter de 1 a 40 letras' })
+  @MaxLength(40, { message: 'Nome precisa ter de 1 a 40 letras' })
+  @Transform(trim)
+  name?: string;
+
+  @IsOptional()
+  @IsIn(PERSON_COLORS, { message: 'Escolha uma cor' })
+  color?: PersonColor;
 }
 
 export class CreateItemDto {
@@ -84,8 +131,8 @@ export class CreateAllocationDto {
   @Max(MAX_CENTS)
   amountCents: number;
 
-  @IsIn(['pink', 'blue', 'ink'])
-  color: 'pink' | 'blue' | 'ink';
+  @IsIn(DEST_COLORS)
+  color: DestColor;
 }
 
 export class UpdateAllocationDto {
@@ -103,8 +150,8 @@ export class UpdateAllocationDto {
   amountCents?: number;
 
   @IsOptional()
-  @IsIn(['pink', 'blue', 'ink'])
-  color?: 'pink' | 'blue' | 'ink';
+  @IsIn(DEST_COLORS)
+  color?: DestColor;
 }
 
 export class CreateShoppingDto {
