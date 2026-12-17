@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 /** Aparência escolhida em Ajustes. "auto" segue o sistema. Fica salva neste aparelho. */
 export type Appearance = 'auto' | 'light' | 'dark';
 const KEY = 'caju:tema';
-const BG = { light: '#F4F3EE', dark: '#3A2421' } as const;
+const BG = { light: '#F4F3EE', dark: '#0D1424' } as const;
 const listeners = new Set<() => void>();
 
 function read(): Appearance {
