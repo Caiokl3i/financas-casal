@@ -64,7 +64,7 @@ Variáveis de ambiente (todas públicas):
 | api | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `ALLOWED_ORIGIN` |
 | web | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_API_URL` |
 
-Rodar localmente: `cd apps/api && npm i && npm run build && node --env-file=.env dist/main.js` e `cd apps/web && npm i && npm run dev` (copiar os `.env.example`). Testes: `npm test` em cada app.
+Rodar localmente: `cd apps/api && npm i && npm run build && node --env-file=.env dist/main.js` e `cd apps/web && npm i && npm run dev` (copiar os `.env.example`). Testes: `npm test` em cada app; banco: `bash supabase/tests/run.sh` (Postgres 16 local temporário).
 
 Migrações: aplicadas no projeto Supabase **Finance-lovers** (`pynxfpvelswhzdudfuhb`); para recriar em outro projeto, rodar os SQL de `supabase/migrations` em ordem no SQL Editor.
 

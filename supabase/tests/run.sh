@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Roda os testes SQL num Postgres 16 temporário.
+# Uso: bash supabase/tests/run.sh [arquivo_de_teste...]
+set -euo pipefail
+
+AQUI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+MIGRACOES="$AQUI/../migrations"
+PGBIN="${PGBIN:-/usr/lib/postgresql/16/bin}"
+
+# Como root, o initdb recusa: roda tudo como o usuário postgres.
+RUN=()
+if [ "$(id -u)" = "0" ]; then RUN=(runuser -u postgres --); fi
+
+DIR="$(mktemp -d)"
+chmod 755 "$DIR"
+[ "${#RUN[@]}" -gt 0 ] && chown postgres "$DIR"
+PORTA="$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1])')"
+
+parar() { "${RUN[@]}" "$PGBIN/pg_ctl" -D "$DIR/data" -m immediate stop >/dev/null 2>&1 || true; rm -rf "$DIR"; }
+trap parar EXIT
+
+"${RUN[@]}" "$PGBIN/initdb" -D "$DIR/data" -U postgres --auth=trust -E UTF8 >/dev/null
+"${RUN[@]}" "$PGBIN/pg_ctl" -D "$DIR/data" -w -l "$DIR/log" \
+  -o "-p $PORTA -k $DIR -c listen_addresses=''" start >/dev/null
+
+export PGOPTIONS="-c client_min_messages=warning"
+psql_() { psql -h "$DIR" -p "$PORTA" -U postgres -v ON_ERROR_STOP=1 -q "$@"; }
+
+if [ "$#" -gt 0 ]; then ARQS=("$@"); else ARQS=("$AQUI"/*_test.sql); fi
+
+FALHAS=0
+for arq in "${ARQS[@]}"; do
+  nome="$(basename "$arq")"
+  banco="t_${nome%.sql}"
+  banco="${banco//[^a-zA-Z0-9_]/_}"
+  psql_ -d postgres -c "create database \"$banco\"" >/dev/null
+  if {
+    psql_ -d "$banco" -f "$AQUI/auth_stub.sql" &&
+    for m in "$MIGRACOES"/*.sql; do psql_ -d "$banco" -f "$m" || exit 1; done &&
+    psql_ -d "$banco" -f "$arq"
+  } >"$DIR/saida" 2>&1; then
+    echo "OK $nome"
+  else
+    echo "FALHOU $nome"; cat "$DIR/saida"; FALHAS=1
+  fi
+done
+exit "$FALHAS"
