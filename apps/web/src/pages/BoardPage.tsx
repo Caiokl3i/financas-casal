@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Board, EntraSai, SobraSection } from '../components/Board';
 import { MonthOverview } from '../components/MonthOverview';
-import { TabBar } from '../components/TabBar';
 import { AccountLinks, TopBar } from '../components/TopBar';
 import { copy, type SpaceKind } from '../lib/copy';
 import { Mode, useBoard, useBoardActions } from '../lib/hooks';
@@ -151,7 +150,6 @@ function BoardPage({ mode, section, kind, firstYm }: { mode: Mode; section: Mont
           </footer>
         )}
       </main>
-      <TabBar />
     </>
   );
 }

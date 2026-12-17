@@ -1,6 +1,5 @@
 import { FormEvent, ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { afterLeave, Money } from '../components/Board';
-import { TabBar } from '../components/TabBar';
 import { AccountLinks, TopBar } from '../components/TopBar';
 import type { Achievement, ShoppingItem } from '../lib/api';
 import { formatDate, ListActions, todayIso, useAchievements, useListActions, useShopping, useShoppingDone } from '../lib/lists';
@@ -35,7 +34,6 @@ function ListPage({ tab, title, lede, children }: { tab: string; title: string; 
         <AccountLinks className="mobile-only" />
         <div className="board-fade">{children(actions)}</div>
       </main>
-      <TabBar />
     </>
   );
 }

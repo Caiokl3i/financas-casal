@@ -1,9 +1,10 @@
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import { useMe, usePeople, useSession } from './lib/hooks';
 import { applyTheme } from './lib/theme';
 import { currentYm } from './lib/months';
 import type { PersonColor } from './lib/api';
+import { TabBar } from './components/TabBar';
 import { InvitePage } from './pages/InvitePage';
 import { LoginPage } from './pages/LoginPage';
 import { SetupPage } from './pages/SetupPage';
@@ -12,6 +13,15 @@ import { MonthPage, TemplatePage } from './pages/BoardPage';
 import { AchievementsPage, ShoppingPage } from './pages/ListsPage';
 
 const Loading = () => <main><p className="loading">Carregando…</p></main>;
+
+/** Telas com abas: a barra fica montada uma vez só, então a entrada dela
+ *  toca só ao abrir o app, e não de novo a cada troca de aba. */
+const WithTabs = () => (
+  <>
+    <Outlet />
+    <TabBar />
+  </>
+);
 
 export function App() {
   const session = useSession();
@@ -58,13 +68,15 @@ export function App() {
   const firstYm = space.startsOn.slice(0, 7);
   return (
     <Routes>
-      <Route path="/m/:ym" element={<MonthPage section="mes" kind={kind} firstYm={firstYm} />} />
-      <Route path="/m/:ym/entra-sai" element={<MonthPage section="entra-sai" kind={kind} firstYm={firstYm} />} />
-      <Route path="/m/:ym/sobra" element={<MonthPage section="sobra" kind={kind} firstYm={firstYm} />} />
-      <Route path="/modelo" element={<TemplatePage kind={kind} firstYm={firstYm} />} />
-      <Route path="/compras" element={<ShoppingPage kind={kind} />} />
-      <Route path="/conquistas" element={<AchievementsPage kind={kind} />} />
-      <Route path="/ajustes" element={<SettingsPage me={me.data} />} />
+      <Route element={<WithTabs />}>
+        <Route path="/m/:ym" element={<MonthPage section="mes" kind={kind} firstYm={firstYm} />} />
+        <Route path="/m/:ym/entra-sai" element={<MonthPage section="entra-sai" kind={kind} firstYm={firstYm} />} />
+        <Route path="/m/:ym/sobra" element={<MonthPage section="sobra" kind={kind} firstYm={firstYm} />} />
+        <Route path="/modelo" element={<TemplatePage kind={kind} firstYm={firstYm} />} />
+        <Route path="/compras" element={<ShoppingPage kind={kind} />} />
+        <Route path="/conquistas" element={<AchievementsPage kind={kind} />} />
+        <Route path="/ajustes" element={<SettingsPage me={me.data} />} />
+      </Route>
       <Route path="/listas" element={<Navigate to="/compras" replace />} />
       <Route path="/montar" element={<Navigate to={`/m/${currentYm()}`} replace />} />
       <Route path="*" element={<Navigate to={`/m/${currentYm()}`} replace />} />

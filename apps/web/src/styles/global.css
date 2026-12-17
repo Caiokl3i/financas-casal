@@ -348,9 +348,9 @@ main.has-tabbar { padding-bottom: calc(56px + var(--bar-h) + env(safe-area-inset
     animation-name: rail-in;
   }
   .tab {
-    width: 78px; height: 74px; justify-content: center; gap: 5px; padding: 6px 4px;
+    width: 84px; height: 74px; justify-content: center; gap: 5px; padding: 6px 4px;
     border: 3px solid var(--ink); border-radius: 16px; background: var(--white);
-    box-shadow: 4px 4px 0 var(--ink); font-size: 11.5px;
+    box-shadow: 4px 4px 0 var(--ink); font-size: 11px;
     transition: transform .12s var(--ease), box-shadow .12s var(--ease), background-color .2s var(--ease), color .2s var(--ease);
   }
   .tab .ico, .tab.active .ico { width: auto; height: auto; background: none; color: inherit; animation: none; }
@@ -358,7 +358,6 @@ main.has-tabbar { padding-bottom: calc(56px + var(--bar-h) + env(safe-area-inset
   .tab:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
   .tab:active { transform: translate(4px, 4px); box-shadow: none; }
   .tab.active { background: var(--ink); color: var(--paper); }
-  .tab { width: 84px; font-size: 11px; }
   .tab .lbl { white-space: normal; overflow: visible; text-align: center; }
 }
 @keyframes rail-in { from { opacity: 0; transform: translate(30px, -50%); } to { opacity: 1; transform: translate(0, -50%); } }
@@ -450,7 +449,6 @@ main.has-tabbar { padding-bottom: calc(56px + var(--bar-h) + env(safe-area-inset
 /* ===== Movimento ===== */
 
 @keyframes bar-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
-@keyframes bar-in-desktop { from { transform: translate(-50%, 140%); } to { transform: translate(-50%, 0); } }
 @keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pop-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }

@@ -1,7 +1,6 @@
 import { FormEvent, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ColorPicker } from '../components/ColorPicker';
-import { TabBar } from '../components/TabBar';
 import { AccountLinks, TopBar } from '../components/TopBar';
 import { api, type MeView, type Person, type PersonColor } from '../lib/api';
 import { PALETTE, PERSON_COLORS } from '../lib/palette';
@@ -13,12 +12,13 @@ export function SettingsPage({ me }: { me: MeView }) {
   return (
     <>
       <TopBar title="Ajustes" />
-      <main className="settings">
+      <main className="settings has-tabbar">
         <h1>Ajustes</h1>
         <p className="lede">Nome e cor de cada pessoa no quadro.</p>
         <AccountLinks className="mobile-only" />
         {isLoading && <p className="loading">Carregando…</p>}
         {error && <div className="banner error" role="alert"><span>{(error as Error).message}</span></div>}
+        <div className="board-fade">
         {people?.map((p) => (
           <div key={p.id}>
             <PersonCard person={p} mine={p.id === me.person?.id} others={people.filter((o) => o.id !== p.id)} />
@@ -28,8 +28,8 @@ export function SettingsPage({ me }: { me: MeView }) {
         {me.space?.kind === 'solo' && me.space.canInvite && people && (
           <AddPersonCard firstYm={me.space.startsOn.slice(0, 7)} taken={people.map((p) => p.color)} />
         )}
+        </div>
       </main>
-      <TabBar />
     </>
   );
 }
