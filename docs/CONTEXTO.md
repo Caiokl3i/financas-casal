@@ -72,7 +72,7 @@ Variáveis de ambiente (todas públicas):
 
 Rodar localmente: `cd apps/api && npm i && npm run build && node --env-file=.env dist/main.js` e `cd apps/web && npm i && npm run dev` (copiar os `.env.example`). Testes: `npm test` em cada app; banco: `bash supabase/tests/run.sh` (Postgres 16 local temporário).
 
-Migrações: aplicadas no projeto Supabase **Finance-lovers** (`pynxfpvelswhzdudfuhb`), até a 0008 (0007 e 0008 aplicadas juntas em 17/12/2026, depois de ensaio no projeto `caju-teste`, conforme `docs/superpowers/runbooks/etapa1-migracao.md`). A 0009 (etapa 2) foi aplicada em 17/12/2026, conforme `docs/superpowers/runbooks/etapa2-cadastro.md`, com cadastro aberto, confirmação de e-mail desligada e senha mínima de 8; para recriar em outro projeto, rodar os SQL de `supabase/migrations` em ordem no SQL Editor.
+Migrações: aplicadas no projeto Supabase **Finance-lovers** (`pynxfpvelswhzdudfuhb`), até a 0008 (0007 e 0008 aplicadas juntas em 17/12/2026, depois de ensaio no projeto `caju-teste`, conforme `docs/superpowers/runbooks/etapa1-migracao.md`). A 0010 (etapa 3, convite) foi aplicada em 17/12/2026, conforme `docs/superpowers/runbooks/etapa3-convite.md`. A 0009 (etapa 2) foi aplicada em 17/12/2026, conforme `docs/superpowers/runbooks/etapa2-cadastro.md`, com cadastro aberto, confirmação de e-mail desligada e senha mínima de 8; para recriar em outro projeto, rodar os SQL de `supabase/migrations` em ordem no SQL Editor.
 
 ---
 
