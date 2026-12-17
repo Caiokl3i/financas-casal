@@ -8,6 +8,8 @@ export interface Person {
   id: string;
   name: string;
   color: PersonColor;
+  /** Só vem de `GET /people`: a pessoa já tem login próprio. */
+  hasAccount?: boolean;
 }
 /** Resposta de `GET /me`: quem sou eu e qual é o meu espaço (`space: null` = ainda não montei). */
 export interface MeView {

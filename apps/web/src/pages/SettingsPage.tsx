@@ -4,6 +4,7 @@ import { ColorPicker } from '../components/ColorPicker';
 import { TabBar } from '../components/TabBar';
 import { AccountLinks, TopBar } from '../components/TopBar';
 import { api, type MeView, type Person, type PersonColor } from '../lib/api';
+import { PALETTE } from '../lib/palette';
 import { usePeople } from '../lib/hooks';
 
 export function SettingsPage({ me }: { me: MeView }) {
@@ -40,6 +41,7 @@ function PersonCard({ person, mine, others }: { person: Person; mine: boolean; o
       qc.invalidateQueries({ queryKey: ['people'] });
     },
   });
+  const readOnly = !mine && person.hasAccount === true;
   const dirty = name.trim() !== person.name || color !== person.color;
 
   const submit = (e: FormEvent) => {
@@ -48,6 +50,24 @@ function PersonCard({ person, mine, others }: { person: Person; mine: boolean; o
     if (!name.trim()) return save.reset();
     save.mutate();
   };
+
+  if (readOnly) {
+    return (
+      <div className="card" style={{ marginBottom: 18 }}>
+        <div className="form">
+          <div className="field-group">
+            <span>Nome da outra pessoa</span>
+            <strong>{person.name}</strong>
+          </div>
+          <div className="field-group">
+            <span>Cor</span>
+            <span className={`dot ${person.color}`} role="img" aria-label={PALETTE[person.color].name} />
+          </div>
+          <p className="hint">Já entra com o próprio login</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="card" style={{ marginBottom: 18 }}>

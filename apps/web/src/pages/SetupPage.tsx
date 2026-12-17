@@ -2,7 +2,8 @@ import { FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { ColorPicker } from '../components/ColorPicker';
-import { ApiError, api, type PersonColor } from '../lib/api';
+import { ApiError, api, type MeView, type PersonColor } from '../lib/api';
+import { PERSON_COLORS } from '../lib/palette';
 import { validateSetup, type SetupForm } from '../lib/account';
 import { currentYm } from '../lib/months';
 import { supabase } from '../lib/supabase';
@@ -16,9 +17,19 @@ export function SetupPage() {
   const couple = form.kind === 'couple';
   const set = (patch: Partial<SetupForm>) => setForm((f) => ({ ...f, ...patch }));
 
-  const enter = async () => {
-    await qc.invalidateQueries({ queryKey: ['me'] });
-    navigate(`/m/${currentYm()}`, { replace: true });
+  const chooseKind = (kind: SetupForm['kind']) =>
+    setForm((f) => {
+      if (kind === 'couple' && f.myColor === f.partnerColor) {
+        return { ...f, kind, partnerColor: PERSON_COLORS.find((c) => c !== f.myColor) ?? f.partnerColor };
+      }
+      return { ...f, kind };
+    });
+
+  /** Confere no servidor que o espaço existe antes de ir para ele. */
+  const enter = async (fallback: string) => {
+    const me = await qc.fetchQuery({ queryKey: ['me'], queryFn: () => api<MeView>('/me'), staleTime: 0 });
+    if (me.space) navigate(`/m/${currentYm()}`, { replace: true });
+    else setError(fallback);
   };
 
   const submit = async (e: FormEvent) => {
@@ -37,10 +48,10 @@ export function SetupPage() {
           ...(couple ? { partner: { name: form.partnerName.trim(), color: form.partnerColor } } : {}),
         },
       });
-      await enter();
+      await enter('Não foi possível montar o espaço. Tente de novo.');
     } catch (err) {
-      // 409: o espaço já foi criado (clique duplo); segue para ele sem mostrar erro.
-      if (err instanceof ApiError && err.status === 409) await enter();
+      // 409: o espaço já foi criado (clique duplo); segue para ele se o servidor confirmar.
+      if (err instanceof ApiError && err.status === 409) await enter(err.message);
       else setError((err as Error).message);
     } finally {
       setBusy(false);
@@ -53,8 +64,8 @@ export function SetupPage() {
       <h1>Vamos montar seu espaço</h1>
 
       <div className="tabs" role="radiogroup" aria-label="Quem vai usar">
-        <button type="button" role="radio" aria-checked={!couple} className={`pill${!couple ? ' on' : ''}`} onClick={() => set({ kind: 'solo' })}>Só eu</button>
-        <button type="button" role="radio" aria-checked={couple} className={`pill${couple ? ' on' : ''}`} onClick={() => set({ kind: 'couple' })}>Eu e mais alguém</button>
+        <button type="button" role="radio" aria-checked={!couple} className={`pill${!couple ? ' on' : ''}`} onClick={() => chooseKind('solo')}>Só eu</button>
+        <button type="button" role="radio" aria-checked={couple} className={`pill${couple ? ' on' : ''}`} onClick={() => chooseKind('couple')}>Eu e mais alguém</button>
       </div>
 
       <div className="card">
@@ -65,7 +76,7 @@ export function SetupPage() {
           </label>
           <div className="field-group">
             <span>Sua cor</span>
-            <ColorPicker label="Sua cor" value={form.myColor} onChange={(c: PersonColor) => set({ myColor: c })} />
+            <ColorPicker label="Sua cor" value={form.myColor} taken={couple ? [form.partnerColor] : []} onChange={(c: PersonColor) => set({ myColor: c })} />
           </div>
           {couple && (
             <>

@@ -10,6 +10,8 @@ export interface PersonView {
   name: string;
   color: PersonColor;
   startsOn: string;
+  /** A pessoa já tem login próprio. (O `user_id` em si nunca sai da API.) */
+  hasAccount: boolean;
 }
 export interface ItemView {
   id: string;
@@ -81,13 +83,14 @@ function toAlloc(r: any): AllocationView {
 @Injectable()
 export class BudgetService {
   async people(sb: SupabaseClient): Promise<PersonView[]> {
-    const rows = unwrap(await sb.from('people').select('id, name, color, starts_on').order('position')) as {
+    const rows = unwrap(await sb.from('people').select('id, name, color, starts_on, user_id').order('position')) as {
       id: string;
       name: string;
       color: PersonColor;
       starts_on: string;
+      user_id: string | null;
     }[];
-    return rows.map((r) => ({ id: r.id, name: r.name, color: r.color, startsOn: r.starts_on }));
+    return rows.map((r) => ({ id: r.id, name: r.name, color: r.color, startsOn: r.starts_on, hasAccount: r.user_id !== null }));
   }
 
   /** Abre o mês (cria a partir do modelo na primeira vez). */
