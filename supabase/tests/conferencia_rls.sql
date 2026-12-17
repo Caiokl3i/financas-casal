@@ -1,11 +1,13 @@
--- Conferência da segurança por linha (RLS) DEPOIS de 0007/0008.
+-- Conferência da segurança por linha (RLS) DEPOIS de 0007/0008 (e da 0009, se aplicada).
 -- Só leitura. Roda no SQL Editor e no psql (com -v ON_ERROR_STOP=1).
 -- Se algo estiver diferente do esperado, PARA COM ERRO e diz o quê; se estiver
 -- tudo certo, mostra uma linha "RLS OK".
 --
 -- Confere:
 --   * as políticas de `public` são exatamente as 9 de 0007 (nenhuma a mais, nenhuma
---     a menos), todas para `authenticated` e todas filtrando por current_space_id();
+--     a menos) e, se a 0009 foi aplicada (a função create_space existe), também a
+--     people_edit_self_or_pending; todas para `authenticated` e todas filtrando por
+--     current_space_id();
 --   * a RLS está ligada nas 9 tabelas;
 --   * as ligações entre tabelas são por (coluna, space_id) (0007, item 5.6).
 
@@ -31,6 +33,11 @@ declare
   v_atuais text[];
   v_lista text;
 begin
+  -- 0009 aplicada: a política de edição de nome e cor em people também é esperada.
+  if to_regprocedure('public.create_space(public.space_kind, text, text, text, text)') is not null then
+    v_esperadas := v_esperadas || 'people|people_edit_self_or_pending|UPDATE'::text;
+  end if;
+
   select array_agg(tablename || '|' || policyname || '|' || cmd)
     into v_atuais
     from pg_policies where schemaname = 'public';
@@ -53,7 +60,7 @@ begin
      and (roles <> '{authenticated}'::name[]
           or permissive <> 'PERMISSIVE'
           or coalesce(qual, '') not like '%current_space_id()%'
-          or (cmd = 'ALL' and coalesce(with_check, '') not like '%current_space_id()%'));
+          or (cmd in ('ALL', 'UPDATE') and coalesce(with_check, '') not like '%current_space_id()%'));
   if v_lista is not null then
     raise exception 'RLS: políticas com regra diferente da esperada: %', v_lista;
   end if;

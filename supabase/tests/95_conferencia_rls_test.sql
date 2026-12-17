@@ -1,3 +1,4 @@
+-- ate-migracao: 0008
 -- conferencia_rls.sql: passa no banco com 0007/0008 e para com erro quando a
 -- segurança por linha está diferente do esperado (política a mais, a menos,
 -- RLS desligada, ligação por espaço ausente).

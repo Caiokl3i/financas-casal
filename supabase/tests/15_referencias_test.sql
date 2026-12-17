@@ -8,6 +8,11 @@
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000c1', 'caio.victor.santos12@gmail.com'),
   ('00000000-0000-0000-0000-0000000000a1', 'JuliaAndradeCamera@gmail.com');
+-- Liga as pessoas do seed às contas pelo e-mail (como já está na produção; sem
+-- o gatilho link_person_on_signup, removido na 0009).
+update public.people p set user_id = u.id
+  from auth.users u
+ where lower(u.email) = p.email and p.user_id is null;
 
 insert into public.spaces (id, kind) values ('00000000-0000-0000-0000-00000000005a', 'solo');
 insert into public.people (name, color, email, position, space_id, starts_on)

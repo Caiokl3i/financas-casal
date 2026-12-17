@@ -1,3 +1,4 @@
+-- ate-migracao: 0008
 -- Reversão de 0007/0008: depois dela, o código antigo da API (identificação por
 -- e-mail, ensure_month e RLS de 0001/0004/0005) tem de voltar a funcionar.
 -- Caio: 00000000-0000-0000-0000-0000000000c1

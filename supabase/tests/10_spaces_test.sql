@@ -1,3 +1,4 @@
+-- ate-migracao: 0008
 -- Espaços: cada usuário só enxerga e altera os dados do próprio espaço (RLS).
 -- Convenção: agir como usuário = role authenticated + request.jwt.claims.
 --   Caio   00000000-0000-0000-0000-0000000000c1 (seed 0003)
