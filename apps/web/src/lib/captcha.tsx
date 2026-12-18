@@ -20,6 +20,16 @@ const SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=exp
 
 export const captchaEnabled = (siteKey: string | undefined): boolean => !!siteKey?.trim();
 
+/** Rejeita se `p` não terminar em `ms` (rede travada não dispara nem onload nem onerror). */
+export function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error('tempo esgotado')), ms);
+    p.then((v) => { clearTimeout(t); resolve(v); }, (e) => { clearTimeout(t); reject(e); });
+  });
+}
+
+const LOAD_TIMEOUT_MS = 12_000;
+
 let loading: Promise<void> | null = null;
 function loadScript(): Promise<void> {
   if (window.turnstile) return Promise.resolve();
@@ -55,7 +65,7 @@ export function useCaptcha(): Captcha {
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
-    loadScript()
+    withTimeout(loadScript(), LOAD_TIMEOUT_MS)
       .then(() => {
         if (cancelled || !el.current || !window.turnstile) return;
         id.current = window.turnstile.render(el.current, {

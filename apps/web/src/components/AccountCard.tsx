@@ -160,8 +160,11 @@ function DownloadData({ onDone }: { onDone: (m: Msg) => void }) {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `caju-dados-${new Date().toISOString().slice(0, 10)}.json`;
+      // Safari e Firefox só baixam se o link estiver na página e o endereço ainda valer.
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(a.href);
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
       onDone(null);
     } catch (err) {
       onDone({ ok: false, text: (err as Error).message });
