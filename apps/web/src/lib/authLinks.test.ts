@@ -27,6 +27,10 @@ describe('safeNext', () => {
   it('mesma origem vira caminho com o # atual', () => {
     expect(safeNext(`${O}/convite`, O, '#tok', '/')).toBe('/convite#tok');
   });
+  it('# que veio codificado dentro do next (%23) também chega', () => {
+    const link = parseConfirmLink(`?token_hash=a&type=signup&next=${encodeURIComponent(`${O}/convite#tok`)}`);
+    expect(safeNext(link!.next, O, '', '/')).toBe('/convite#tok');
+  });
   it('caminho relativo passa', () => {
     expect(safeNext('/ajustes?x=1', O, '', '/')).toBe('/ajustes?x=1');
   });
