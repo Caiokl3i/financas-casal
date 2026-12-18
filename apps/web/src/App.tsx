@@ -9,6 +9,7 @@ import { TabBar } from './components/TabBar';
 import { ConfirmPage } from './pages/ConfirmPage';
 import { InvitePage } from './pages/InvitePage';
 import { NewPasswordPage } from './pages/NewPasswordPage';
+import { PrivacyPage, TermsPage } from './pages/LegalPages';
 import { LoginPage } from './pages/LoginPage';
 import { SetupPage } from './pages/SetupPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -40,7 +41,8 @@ export function App() {
   // Páginas abertas com ou sem login (links dos e-mails e textos legais).
   if (pathname === '/auth/confirmar') return <ConfirmPage />;
   if (pathname === '/nova-senha') return <NewPasswordPage />;
-  if (pathname === '/termos' || pathname === '/privacidade') return <Navigate to="/" replace />;
+  if (pathname === '/termos') return <TermsPage />;
+  if (pathname === '/privacidade') return <PrivacyPage />;
   if (session === undefined) return <Loading />;
 
   if (!session || hold) {

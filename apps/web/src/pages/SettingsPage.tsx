@@ -1,4 +1,5 @@
 import { FormEvent, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ColorPicker } from '../components/ColorPicker';
 import { AccountLinks, TopBar } from '../components/TopBar';
@@ -39,6 +40,9 @@ export function SettingsPage({ me }: { me: MeView }) {
         )}
         <AppearanceCard />
         </div>
+        <p className="legal-links">
+          <Link to="/termos">Termos de uso</Link> · <Link to="/privacidade">Privacidade</Link>
+        </p>
       </main>
     </>
   );

@@ -587,3 +587,8 @@ main.has-tabbar { padding-bottom: calc(56px + var(--bar-h) + env(safe-area-inset
 .pill.danger.big-btn { background: var(--pink); color: var(--ink); }
 .pill.danger:disabled { opacity: .5; }
 .pill.danger.on { background: var(--pink); color: var(--ink); }
+.legal { max-width: 720px; }
+.legal .brand { display: block; height: 64px; width: auto; margin: 0 0 18px; }
+.legal h2 { font-size: 24px; margin: 32px 0 8px; }
+.legal p, .legal li { font-size: 17px; }
+.legal a { color: inherit; text-underline-offset: 3px; }
