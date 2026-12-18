@@ -51,3 +51,9 @@ describe('authErrorMessage (etapa 5)', () => {
     });
   }
 });
+
+describe('authErrorMessage sem internet', () => {
+  it('Failed to fetch vira mensagem em português', () => {
+    expect(authErrorMessage({ message: 'Failed to fetch' })).toBe('Sem conexão com o servidor. Tente de novo.');
+  });
+});

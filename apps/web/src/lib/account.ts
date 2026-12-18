@@ -14,6 +14,7 @@ const BY_CODE: Record<string, string> = {
 export function authErrorMessage(err: { message: string; code?: string }): string {
   if (err.code && BY_CODE[err.code]) return BY_CODE[err.code];
   const msg = err.message.toLowerCase();
+  if (msg.includes('failed to fetch') || msg.includes('load failed') || msg.includes('networkerror')) return 'Sem conexão com o servidor. Tente de novo.';
   if (err.code === 'user_already_exists' || msg.includes('already registered')) return 'Este e-mail já tem conta. Use Entrar.';
   if (err.code === 'invalid_credentials' || msg.includes('invalid login')) return 'E-mail ou senha errados.';
   if (err.code === 'weak_password' || msg.includes('password should be')) return 'A senha precisa ter pelo menos 8 caracteres.';
