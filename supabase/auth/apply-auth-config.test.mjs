@@ -14,10 +14,8 @@ test('CONFIRM_EMAILS diferente de 0 ou 1 é recusado', () => {
   assert.throws(() => buildAuthConfig({ ...base, CONFIRM_EMAILS: 'sim' }, templates));
 });
 
-test('sem TURNSTILE_SECRET o captcha fica desligado e sem segredo', () => {
-  const c = buildAuthConfig(base, templates);
-  assert.equal(c.security_captcha_enabled, false);
-  assert.ok(!('security_captcha_secret' in c));
+test('sem TURNSTILE_SECRET não manda o segredo', () => {
+  assert.ok(!('security_captcha_secret' in buildAuthConfig(base, templates)));
 });
 
 test('com TURNSTILE_SECRET o captcha liga com o provedor turnstile', () => {
@@ -72,4 +70,12 @@ test('modelos do disco usam token_hash e a tela /auth/confirmar', () => {
   assert.match(t.confirmation, /type=signup&next=\{\{ \.RedirectTo \}\}/);
   assert.match(t.recovery, /type=recovery/);
   assert.match(t.email_change, /type=email_change/);
+});
+
+test('rodar de novo sem TURNSTILE_SECRET não mexe no captcha (não desliga sem querer)', () => {
+  assert.ok(!('security_captcha_enabled' in buildAuthConfig(base, templates)));
+});
+
+test('CAPTCHA=0 desliga o captcha de propósito', () => {
+  assert.equal(buildAuthConfig({ ...base, CAPTCHA: '0' }, templates).security_captcha_enabled, false);
 });

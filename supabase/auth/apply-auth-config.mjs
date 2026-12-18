@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Aplica a configuração do login (Supabase Auth) pela API de gerenciamento.
-// Uso: SITE_URL=… SMTP_USER=… [SMTP_PASS=…] [TURNSTILE_SECRET=…] CONFIRM_EMAILS=0|1 \
+// Uso: SITE_URL=… SMTP_USER=… [SMTP_PASS=…] [TURNSTILE_SECRET=… | CAPTCHA=0] CONFIRM_EMAILS=0|1 \
 //      node supabase/auth/apply-auth-config.mjs <project_ref> [--dry-run]
 // Precisa de SUPABASE_ACCESS_TOKEN (token pessoal do Supabase), exceto com --dry-run.
 // Segredos só por variável de ambiente: nunca no repositório.
@@ -37,7 +37,6 @@ export function buildAuthConfig(env, templates) {
     smtp_admin_email: env.SMTP_USER,
     smtp_sender_name: 'CaJu',
     rate_limit_email_sent: 60,
-    security_captcha_enabled: !!env.TURNSTILE_SECRET,
     mailer_subjects_confirmation: 'Confirme seu e-mail no CaJu',
     mailer_subjects_recovery: 'Crie uma senha nova no CaJu',
     mailer_subjects_email_change: 'Confirme a troca de e-mail no CaJu',
@@ -46,7 +45,11 @@ export function buildAuthConfig(env, templates) {
     mailer_templates_email_change_content: templates.email_change,
   };
   if (env.SMTP_PASS) config.smtp_pass = env.SMTP_PASS;
-  if (env.TURNSTILE_SECRET) {
+  // Sem TURNSTILE_SECRET o captcha fica como está (rodar de novo não o desliga sem querer).
+  // Para desligar de propósito: CAPTCHA=0.
+  if (env.CAPTCHA === '0') config.security_captcha_enabled = false;
+  else if (env.TURNSTILE_SECRET) {
+    config.security_captcha_enabled = true;
     config.security_captcha_provider = 'turnstile';
     config.security_captcha_secret = env.TURNSTILE_SECRET;
   }

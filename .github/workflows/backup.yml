@@ -9,7 +9,8 @@ name: Backup do banco
 
 on:
   schedule:
-    - cron: '17 6 * * 1' # segunda, 03:17 em Brasília
+    - cron: '17 6 * * 1' # segunda, 03:17 em Brasília: backup + sinal de vida
+    - cron: '17 6 * * 4' # quinta: só o sinal de vida (o cron do GitHub atrasa; 7 dias fica no limite)
   workflow_dispatch:
 
 permissions:
@@ -17,6 +18,8 @@ permissions:
 
 jobs:
   backup:
+    # Semanal: só no agendamento de segunda ou quando rodado à mão.
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 6 * * 1'
     runs-on: ubuntu-latest
     steps:
       - name: Instalar pg_dump 17 (o banco do Supabase é Postgres 17)
