@@ -33,6 +33,9 @@ begin
     from public.people p where p.user_id = v_uid;
 
   if v_person is not null then
+    -- Trava o espaço: se os dois do casal saírem ao mesmo tempo, o segundo espera o
+    -- primeiro terminar e então vê que não sobrou ninguém (senão o espaço ficaria órfão).
+    perform 1 from public.spaces where id = v_space for update;
     select p.user_id into v_other
       from public.people p
      where p.space_id = v_space and p.id <> v_person and p.user_id is not null
