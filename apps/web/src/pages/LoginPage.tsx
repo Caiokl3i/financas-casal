@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { recoveryRedirect, signupRedirect } from '../lib/authLinks';
 import { ResendButton } from '../components/ResendButton';
+import { useCaptcha } from '../lib/captcha';
 import { authErrorMessage } from '../lib/account';
 import { Logo } from '../components/Logo';
 import { setAuthHold } from '../lib/authHold';
@@ -31,6 +32,8 @@ export function LoginPage() {
   const signup = tab === 'signup';
   const forgot = tab === 'forgot';
   const pwRef = useRef<HTMLInputElement>(null);
+  const captcha = useCaptcha();
+  const captchaToken = () => captcha.token ?? undefined;
   const origin = window.location.origin;
   const cleanEmail = () => email.trim().toLowerCase();
 
@@ -64,7 +67,11 @@ export function LoginPage() {
     setBusy(true);
     try {
       if (forgot) {
-        const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail(), { redirectTo: recoveryRedirect(origin) });
+        const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail(), {
+          redirectTo: recoveryRedirect(origin),
+          captchaToken: captchaToken(),
+        });
+        captcha.reset();
         // Erro de envio (limite, captcha) aparece; "e-mail não existe" o Supabase não conta, e nós também não.
         if (error) return setError(authErrorMessage(error));
         return setSentTo({ email: cleanEmail(), kind: 'recovery' });
@@ -77,8 +84,9 @@ export function LoginPage() {
       if (animate) setAuthHold(true);
       const creds = { email: cleanEmail(), password };
       const { data, error } = signup
-        ? await supabase.auth.signUp({ ...creds, options: { emailRedirectTo: signupRedirect(origin) } })
-        : await supabase.auth.signInWithPassword(creds);
+        ? await supabase.auth.signUp({ ...creds, options: { emailRedirectTo: signupRedirect(origin), captchaToken: captchaToken() } })
+        : await supabase.auth.signInWithPassword({ ...creds, options: { captchaToken: captchaToken() } });
+      captcha.reset(); // cada token vale uma vez
       if (error) {
         setAuthHold(false);
         if (isPasswordError(error)) await throwOut(authErrorMessage(error));
@@ -123,7 +131,7 @@ export function LoginPage() {
                   Se <b>{sentTo.email}</b> ainda não tiver conta no CaJu, mandamos um link para confirmar. Ele vale por 1 hora.
                 </p>
                 <p className="hint">Já tem conta? Entre ou recupere a senha. Não chegou? Confira o spam.</p>
-                <ResendButton email={sentTo.email} redirectTo={signupRedirect(origin)} />
+                <ResendButton email={sentTo.email} redirectTo={signupRedirect(origin)} captcha={captcha} />
               </>
             ) : (
               <>
@@ -182,8 +190,8 @@ export function LoginPage() {
               )}
               {error && <div className="banner error" role="alert" style={{ margin: 0 }}><span>{error}</span></div>}
               {notice && <div className="banner info" role="status" style={{ margin: 0 }}><span>{notice}</span></div>}
-              {unconfirmed && <ResendButton email={cleanEmail()} redirectTo={signupRedirect(origin)} label="Reenviar e-mail de confirmação" />}
-              <button type="submit" className="pill blue big-btn" disabled={busy}>
+              {unconfirmed && <ResendButton email={cleanEmail()} redirectTo={signupRedirect(origin)} captcha={captcha} label="Reenviar e-mail de confirmação" />}
+              <button type="submit" className="pill blue big-btn" disabled={busy || !captcha.ready}>
                 {busy ? 'Um instante…' : forgot ? 'Mandar link' : signup ? 'Criar conta' : 'Entrar'}
               </button>
               {tab === 'login' && (
@@ -202,6 +210,7 @@ export function LoginPage() {
           </div>
         </>
       )}
+      {captcha.widget}
       <p className="legal-links">
         <Link to="/termos">Termos de uso</Link> · <Link to="/privacidade">Privacidade</Link>
       </p>

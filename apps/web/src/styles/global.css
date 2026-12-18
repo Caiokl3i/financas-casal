@@ -581,3 +581,5 @@ main.has-tabbar { padding-bottom: calc(56px + var(--bar-h) + env(safe-area-inset
 .link-btn:hover { color: var(--muted); }
 .legal-links { margin: 22px 0 0; text-align: center; font-size: 15px; color: var(--muted); }
 .legal-links a, .form .hint a { color: inherit; text-underline-offset: 3px; }
+.captcha:empty { display: none; }
+.captcha { display: flex; justify-content: center; margin: 12px 0 0; }

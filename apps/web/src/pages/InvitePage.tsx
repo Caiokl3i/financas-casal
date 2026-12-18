@@ -10,6 +10,7 @@ import { supabase } from '../lib/supabase';
 import { Logo } from '../components/Logo';
 import { ResendButton } from '../components/ResendButton';
 import { inviteRedirect, PENDING_INVITE_KEY } from '../lib/authLinks';
+import { useCaptcha } from '../lib/captcha';
 
 /**
  * `/convite#<token>`: o token vai depois do `#`, que o navegador não manda ao servidor
@@ -93,6 +94,7 @@ function AcceptForm({
   // Conta criada, esperando a confirmação do e-mail.
   const [sentTo, setSentTo] = useState<string | null>(null);
   const redirectTo = inviteRedirect(window.location.origin, token);
+  const captcha = useCaptcha();
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -111,8 +113,9 @@ function AcceptForm({
         const { data, error: err } = await supabase.auth.signUp({
           email: email.trim().toLowerCase(),
           password,
-          options: { emailRedirectTo: redirectTo },
+          options: { emailRedirectTo: redirectTo, captchaToken: captcha.token ?? undefined },
         });
+        captcha.reset();
         if (err) {
           const msg = authErrorMessage(err);
           return setError(
@@ -136,8 +139,11 @@ function AcceptForm({
     }
   };
 
+  // O captcha fica fora dos dois cartões: trocar de cartão não pode desmontar o widget.
+  const widget = !loggedIn && captcha.widget;
   if (sentTo) {
     return (
+      <>
       <div className="card">
         <div className="form">
           <h2 style={{ margin: 0 }}>Confira seu e-mail</h2>
@@ -145,13 +151,16 @@ function AcceptForm({
             Mandamos um link para <b>{sentTo}</b>. Abra-o, de preferência neste aparelho, e você volta aqui para aceitar o convite.
           </p>
           <p className="hint">O link vale por 1 hora. Não chegou? Confira o spam.</p>
-          <ResendButton email={sentTo} redirectTo={redirectTo} />
+          <ResendButton email={sentTo} redirectTo={redirectTo} captcha={captcha} />
         </div>
       </div>
+      {widget}
+      </>
     );
   }
 
   return (
+    <>
     <div className="card">
       <form className="form" onSubmit={submit}>
         {wasLoggedIn ? (
@@ -181,10 +190,12 @@ function AcceptForm({
           <ColorPicker label="Sua cor" value={color} taken={info.takenColor ? [info.takenColor] : []} onChange={setColor} />
         </div>
         {error && <div className="banner error" role="alert" style={{ margin: 0 }}><span>{error}</span></div>}
-        <button type="submit" className="pill blue big-btn" disabled={busy}>
+        <button type="submit" className="pill blue big-btn" disabled={busy || (!wasLoggedIn && !captcha.ready)}>
           {busy ? 'Entrando…' : wasLoggedIn ? 'Aceitar convite' : 'Criar conta e entrar'}
         </button>
       </form>
     </div>
+    {widget}
+    </>
   );
 }
