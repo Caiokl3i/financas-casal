@@ -35,3 +35,21 @@ export function safeNext(next: string | null, origin: string, hash: string, fall
 export const signupRedirect = (origin: string) => `${origin}/`;
 export const inviteRedirect = (origin: string, token: string) => `${origin}/convite#${token}`;
 export const recoveryRedirect = (origin: string) => `${origin}/nova-senha`;
+
+export type ConfirmOutcome = 'recovery' | 'email_change_pending' | 'email_change_done' | 'signup';
+
+/**
+ * O que fazer depois do verifyOtp. Na troca de e-mail segura são dois links: depois do
+ * primeiro, o Supabase volta sem sessão (e `user` é só um recado) ou com `new_email` ainda lá.
+ */
+export function confirmOutcome(
+  type: LinkType,
+  data: { session: unknown; user: { new_email?: string | null } | Record<string, unknown> | null },
+): ConfirmOutcome {
+  if (type === 'recovery') return 'recovery';
+  if (type === 'email_change') {
+    const pending = !data.session || !!(data.user as { new_email?: string | null } | null)?.new_email;
+    return pending ? 'email_change_pending' : 'email_change_done';
+  }
+  return 'signup';
+}

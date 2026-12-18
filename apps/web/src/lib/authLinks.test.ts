@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inviteRedirect, parseConfirmLink, recoveryRedirect, safeNext, signupRedirect } from './authLinks';
+import { confirmOutcome, inviteRedirect, parseConfirmLink, recoveryRedirect, safeNext, signupRedirect } from './authLinks';
 
 const O = 'https://caju.vercel.app';
 
@@ -53,5 +53,26 @@ describe('redirecionamentos', () => {
     expect(signupRedirect(O)).toBe(`${O}/`);
     expect(inviteRedirect(O, 'tok')).toBe(`${O}/convite#tok`);
     expect(recoveryRedirect(O)).toBe(`${O}/nova-senha`);
+  });
+});
+
+describe('confirmOutcome', () => {
+  const session = { access_token: 't' };
+  it('senha nova vai para /nova-senha', () => {
+    expect(confirmOutcome('recovery', { session, user: { id: 'u' } })).toBe('recovery');
+  });
+  it('troca de e-mail com só um lado confirmado (sem sessão) fica pendente', () => {
+    // O GoTrue responde {msg: "Confirmation link accepted…"} sem sessão; o supabase-js põe isso em data.user.
+    expect(confirmOutcome('email_change', { session: null, user: { msg: 'Confirmation link accepted' } })).toBe('email_change_pending');
+  });
+  it('troca de e-mail com new_email ainda presente fica pendente', () => {
+    expect(confirmOutcome('email_change', { session, user: { id: 'u', new_email: 'b@x.com' } })).toBe('email_change_pending');
+  });
+  it('troca de e-mail concluída', () => {
+    expect(confirmOutcome('email_change', { session, user: { id: 'u' } })).toBe('email_change_done');
+  });
+  it('cadastro', () => {
+    expect(confirmOutcome('signup', { session, user: { id: 'u' } })).toBe('signup');
+    expect(confirmOutcome('email', { session, user: { id: 'u' } })).toBe('signup');
   });
 });

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { authErrorMessage } from '../lib/account';
-import { parseConfirmLink, PENDING_INVITE_KEY, safeNext } from '../lib/authLinks';
+import { confirmOutcome, parseConfirmLink, PENDING_INVITE_KEY, safeNext } from '../lib/authLinks';
 import { supabase } from '../lib/supabase';
 import { Logo } from '../components/Logo';
 
@@ -42,15 +42,16 @@ export function ConfirmPage() {
         setState({ kind: 'error', message: authErrorMessage(error), expired: error.code === 'otp_expired' });
         return;
       }
-      if (link.type === 'recovery') return navigate('/nova-senha', { replace: true });
-      if (link.type === 'email_change') {
-        if (data.user?.new_email) {
-          setState({ kind: 'info', message: 'Falta confirmar pelo link que mandamos para o outro e-mail.' });
-          return;
-        }
-        return navigate('/ajustes', { replace: true, state: { notice: 'E-mail trocado' } });
+      switch (confirmOutcome(link.type, data)) {
+        case 'recovery':
+          return navigate('/nova-senha', { replace: true });
+        case 'email_change_pending':
+          return setState({ kind: 'info', message: 'Falta confirmar pelo link que mandamos para o outro e-mail.' });
+        case 'email_change_done':
+          return navigate('/ajustes', { replace: true, state: { notice: 'E-mail trocado' } });
+        case 'signup':
+          return navigate(afterSignup(link.next, hash), { replace: true });
       }
-      navigate(afterSignup(link.next, hash), { replace: true });
     });
   }, [search, hash, navigate]);
 

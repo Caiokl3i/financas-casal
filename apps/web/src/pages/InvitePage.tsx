@@ -108,8 +108,6 @@ function AcceptForm({
     onSending(true);
     try {
       if (!wasLoggedIn) {
-        // Se a confirmação abrir neste aparelho e o Supabase perder o `#`, a tela de confirmar acha o convite aqui.
-        localStorage.setItem(PENDING_INVITE_KEY, token);
         const { data, error: err } = await supabase.auth.signUp({
           email: email.trim().toLowerCase(),
           password,
@@ -124,7 +122,11 @@ function AcceptForm({
               : msg,
           );
         }
-        if (!data.session) return setSentTo(email.trim().toLowerCase());
+        if (!data.session) {
+          // Se a confirmação abrir neste aparelho e o Supabase perder o `#`, a tela de confirmar acha o convite aqui.
+          localStorage.setItem(PENDING_INVITE_KEY, token);
+          return setSentTo(email.trim().toLowerCase());
+        }
         setWasLoggedIn(true); // se o aceite falhar, tentar de novo não cria a conta outra vez
       }
       await api('/invites/accept', { method: 'POST', body: { token, name: name.trim(), color } });
@@ -148,9 +150,13 @@ function AcceptForm({
         <div className="form">
           <h2 style={{ margin: 0 }}>Confira seu e-mail</h2>
           <p>
-            Mandamos um link para <b>{sentTo}</b>. Abra-o, de preferência neste aparelho, e você volta aqui para aceitar o convite.
+            Se <b>{sentTo}</b> ainda não tiver conta no CaJu, mandamos um link para confirmar. Abra-o, de preferência neste
+            aparelho, e você volta aqui para aceitar o convite.
           </p>
-          <p className="hint">O link vale por 1 hora. Não chegou? Confira o spam.</p>
+          <p className="hint">
+            O link vale por 1 hora. Não chegou? Confira o spam. Já tem conta? <Link to="/login">Entre com ela</Link> e abra este
+            convite de novo.
+          </p>
           <ResendButton email={sentTo} redirectTo={redirectTo} captcha={captcha} />
         </div>
       </div>
