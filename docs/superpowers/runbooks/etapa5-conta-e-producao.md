@@ -45,8 +45,8 @@ Anote estes valores fora do repositório:
    SUPABASE_ACCESS_TOKEN=<token> node supabase/auth/apply-auth-config.mjs pynxfpvelswhzdudfuhb
    ```
    Testar: entrar (com captcha) e "Esqueci minha senha" (o e-mail chega em português, com remetente CaJu).
-5. Repetir o comando com `CONFIRM_EMAILS=1`. A confirmação fica ligada.
-6. GitHub → Settings → Secrets → Actions: `SUPABASE_DB_URL`, `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY`. Em Actions → "Backup do banco" → Run workflow, os dois jobs têm de ficar verdes e o `.dump` tem de aparecer.
+5. Repetir o comando com `CONFIRM_EMAILS=1`. A confirmação fica ligada. (Rodar o script sem `TURNSTILE_SECRET` deixa o captcha como está; para desligar de propósito, use `CAPTCHA=0`.)
+6. GitHub → Settings → Secrets → Actions: `SUPABASE_DB_URL`, `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY`. Em Actions → "Backup do banco" → Run workflow, os dois jobs têm de ficar verdes e o `.dump` tem de aparecer. O sinal de vida roda toda segunda e quinta; o backup, só na segunda.
 7. Teste de restauração: baixar o `.dump`, criar um banco vazio num Postgres 17 local e rodar `pg_restore --no-owner -d <banco> --schema=public caju-AAAA-MM-DD.dump`. A contagem `select count(*) from public.people` tem de bater com a produção.
 8. Painel de segurança do Supabase (Advisors): os avisos que sobrarem precisam ser só os descritos como intencionais no topo da `0012_account.sql`. A proteção contra senhas vazadas é do plano pago e fica de fora.
 
