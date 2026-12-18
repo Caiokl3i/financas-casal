@@ -1,7 +1,18 @@
 import type { PersonColor } from './palette';
 
 /** Traduz erros do login e do cadastro (Supabase Auth) para o português. */
+const BY_CODE: Record<string, string> = {
+  email_not_confirmed: 'Confirme seu e-mail antes de entrar. Procure o link na sua caixa de entrada.',
+  over_email_send_rate_limit: 'Muitos e-mails em pouco tempo. Espere alguns minutos e tente de novo.',
+  captcha_failed: 'Não deu para confirmar que você não é um robô. Tente de novo.',
+  same_password: 'A senha nova precisa ser diferente da atual.',
+  email_address_invalid: 'Este e-mail não parece válido.',
+  otp_expired: 'Este link já foi usado ou venceu.',
+  email_exists: 'Este e-mail já está em uso em outra conta.',
+};
+
 export function authErrorMessage(err: { message: string; code?: string }): string {
+  if (err.code && BY_CODE[err.code]) return BY_CODE[err.code];
   const msg = err.message.toLowerCase();
   if (err.code === 'user_already_exists' || msg.includes('already registered')) return 'Este e-mail já tem conta. Use Entrar.';
   if (err.code === 'invalid_credentials' || msg.includes('invalid login')) return 'E-mail ou senha errados.';
