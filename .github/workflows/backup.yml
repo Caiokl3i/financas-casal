@@ -1,0 +1,60 @@
+# Backup semanal do banco (Supabase gratuito não guarda cópias recuperáveis)
+# e "sinal de vida" para o projeto gratuito não pausar por falta de uso.
+# Segredos (GitHub → Settings → Secrets and variables → Actions):
+#   SUPABASE_DB_URL           conexão do Session pooler (porta 5432), com a senha do banco
+#   SUPABASE_URL              https://<ref>.supabase.co
+#   SUPABASE_PUBLISHABLE_KEY  a chave pública (sb_publishable_…)
+# O .dump tem dados pessoais e os hashes das senhas: o repositório precisa continuar privado.
+name: Backup do banco
+
+on:
+  schedule:
+    - cron: '17 6 * * 1' # segunda, 03:17 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Instalar pg_dump 17 (o banco do Supabase é Postgres 17)
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+      - name: Copiar o banco
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          test -n "$SUPABASE_DB_URL" || { echo "Falta o segredo SUPABASE_DB_URL"; exit 1; }
+          echo "ARQUIVO=caju-$(date -u +%F).dump" >> "$GITHUB_ENV"
+          /usr/lib/postgresql/17/bin/pg_dump "$SUPABASE_DB_URL" --schema=public --schema=auth \
+            --no-owner --no-privileges -Fc -f "caju-$(date -u +%F).dump"
+          ls -lh caju-*.dump
+      - name: Guardar por 90 dias
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARQUIVO }}
+          path: ${{ env.ARQUIVO }}
+          retention-days: 90
+          if-no-files-found: error
+
+  sinal-de-vida:
+    runs-on: ubuntu-latest
+    steps:
+      # Uma consulta de verdade ao banco: invite_info com um token que não existe
+      # (a única função aberta sem login; responde {"status":"invalid"}).
+      - name: Uma consulta ao banco
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          test -n "$SUPABASE_URL" || { echo "Falta o segredo SUPABASE_URL"; exit 1; }
+          curl -fsS -X POST "$SUPABASE_URL/rest/v1/rpc/invite_info" \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" -H "Content-Type: application/json" \
+            -d '{"p_token":"sinal-de-vida"}'
+          echo
