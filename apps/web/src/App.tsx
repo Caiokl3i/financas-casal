@@ -8,6 +8,7 @@ import type { PersonColor } from './lib/api';
 import { TabBar } from './components/TabBar';
 import { ConfirmPage } from './pages/ConfirmPage';
 import { InvitePage } from './pages/InvitePage';
+import { NewPasswordPage } from './pages/NewPasswordPage';
 import { LoginPage } from './pages/LoginPage';
 import { SetupPage } from './pages/SetupPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -38,7 +39,8 @@ export function App() {
   if (pathname === '/convite') return <InvitePage />;
   // Páginas abertas com ou sem login (links dos e-mails e textos legais).
   if (pathname === '/auth/confirmar') return <ConfirmPage />;
-  if (pathname === '/nova-senha' || pathname === '/termos' || pathname === '/privacidade') return <Navigate to="/" replace />;
+  if (pathname === '/nova-senha') return <NewPasswordPage />;
+  if (pathname === '/termos' || pathname === '/privacidade') return <Navigate to="/" replace />;
   if (session === undefined) return <Loading />;
 
   if (!session || hold) {
