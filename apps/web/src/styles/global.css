@@ -575,3 +575,9 @@ main.has-tabbar { padding-bottom: calc(56px + var(--bar-h) + env(safe-area-inset
 /* Montar espaço e Ajustes */
 .field-group { display: grid; gap: 8px; font-weight: 600; }
 .setup .tabs { margin-bottom: 18px; }
+
+/* Etapa 5: links discretos do login e rodapé legal */
+.link-btn { background: none; border: 0; padding: 4px 0; font: inherit; font-size: 16px; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; align-self: center; }
+.link-btn:hover { color: var(--muted); }
+.legal-links { margin: 22px 0 0; text-align: center; font-size: 15px; color: var(--muted); }
+.legal-links a, .form .hint a { color: inherit; text-underline-offset: 3px; }
