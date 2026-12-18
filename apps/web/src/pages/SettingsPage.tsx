@@ -7,6 +7,7 @@ import { PALETTE, PERSON_COLORS } from '../lib/palette';
 import { usePendingInvites, usePeople } from '../lib/hooks';
 import { addMonths, currentYm, monthLabel } from '../lib/months';
 import { setAppearance, useAppearance, type Appearance } from '../lib/appearance';
+import { AccountCard } from '../components/AccountCard';
 
 export function SettingsPage({ me }: { me: MeView }) {
   const { data: people, isLoading, error } = usePeople();
@@ -28,6 +29,13 @@ export function SettingsPage({ me }: { me: MeView }) {
         ))}
         {me.space?.kind === 'solo' && me.space.canInvite && people && (
           <AddPersonCard firstYm={me.space.startsOn.slice(0, 7)} taken={people.map((p) => p.color)} />
+        )}
+        {me.space && people && (
+          <AccountCard
+            email={me.email}
+            kind={me.space.kind}
+            partnerHasAccount={people.some((p) => p.id !== me.person?.id && p.hasAccount === true)}
+          />
         )}
         <AppearanceCard />
         </div>

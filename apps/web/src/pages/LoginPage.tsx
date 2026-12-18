@@ -1,5 +1,5 @@
 import { FormEvent, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { recoveryRedirect, signupRedirect } from '../lib/authLinks';
 import { ResendButton } from '../components/ResendButton';
@@ -24,7 +24,9 @@ export function LoginPage() {
   const [password2, setPassword2] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  // Aviso vindo de outra tela (ex.: "Conta excluída").
+  const location = useLocation();
+  const [notice, setNotice] = useState<string | null>(() => (location.state as { notice?: string } | null)?.notice ?? null);
   // E-mail mandado (confirmação da conta ou senha nova): troca o formulário pelo aviso.
   const [sentTo, setSentTo] = useState<{ email: string; kind: 'signup' | 'recovery' } | null>(null);
   // Tentou entrar sem ter confirmado o e-mail: oferece reenviar.

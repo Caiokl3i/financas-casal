@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { copy } from './copy';
+import { copy, deleteAccountWarning } from './copy';
 
 describe('copy', () => {
   it('as duas formas têm as mesmas chaves', () => {
@@ -30,5 +30,20 @@ describe('copy', () => {
         expect(s).not.toMatch(/Caio|Júlia/);
       }
     }
+  });
+});
+
+describe('deleteAccountWarning', () => {
+  const tudo = 'Isso apaga sua conta e todos os dados do espaço: meses, listas e conquistas. Não dá para desfazer.';
+  it('sozinho apaga tudo', () => {
+    expect(deleteAccountWarning('solo', false)).toBe(tudo);
+  });
+  it('casal sem login da outra pessoa apaga tudo', () => {
+    expect(deleteAccountWarning('couple', false)).toBe(tudo);
+  });
+  it('casal com login da outra pessoa mantém o espaço', () => {
+    expect(deleteAccountWarning('couple', true)).toBe(
+      'Isso apaga sua conta. O espaço continua com a outra pessoa, e sua coluna fica sem login. Não dá para desfazer.',
+    );
   });
 });
