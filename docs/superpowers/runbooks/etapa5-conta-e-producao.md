@@ -77,4 +77,10 @@ Faça no site de produção, com um e-mail pessoal que não seja o do Caio nem o
 
 ## Resultados
 
-(Anotar aqui: data, contagens da conferência, problemas encontrados.)
+**25/12/2026: migração 0012**
+- Ensaio no caju-teste: aplicada; a exclusão de uma conta de teste funcionou no Supabase de verdade (`delete from auth.users` dentro da função), sem deixar nada gravado.
+- Produção: aplicada. Impressão digital das 10 tabelas e das contas **idêntica** antes e depois (5 contas, 4 espaços, 5 pessoas, 293 itens). As 10 políticas de RLS esperadas, nenhuma tabela sem RLS, e só `invite_info` abre sem login.
+- Contas sem confirmação: 0 de 5.
+- Endereços no ar: site `https://financas-casal-web.vercel.app`, API `https://financas-casal-api-two.vercel.app`.
+
+**Falta:** Site URL e Redirect URLs no Supabase, juntar o branch ao `main`, captcha, segredos do backup, Gmail, confirmação de e-mail e a lista de conferência.
