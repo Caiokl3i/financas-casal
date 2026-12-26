@@ -20,7 +20,7 @@ Anote estes valores fora do repositório:
 | `SUPABASE_DB_URL` | Supabase → Project Settings → Database → Connection string → Session pooler, com a senha |
 | `SUPABASE_ACCESS_TOKEN` | Supabase → Account → Access Tokens (só para rodar o script de configuração) |
 
-> Se o Gmail não for `caju.financas@gmail.com`, troque a constante `CONTATO` em `apps/web/src/pages/LegalPages.tsx` antes de publicar.
+> Se o Gmail não for `caju.financas.site@gmail.com`, troque a constante `CONTATO` em `apps/web/src/pages/LegalPages.tsx` antes de publicar.
 
 ## 1. Ensaio no `caju-teste`
 

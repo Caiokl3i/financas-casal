@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Logo } from '../components/Logo';
 
 /** E-mail do CaJu (o mesmo Gmail que manda os avisos). Trocar aqui se a conta mudar. */
-export const CONTATO = 'caju.financas@gmail.com';
+export const CONTATO = 'caju.financas.site@gmail.com';
 const ATUALIZADO = '18/12/2026';
 
 function Legal({ title, children }: { title: string; children: ReactNode }) {
