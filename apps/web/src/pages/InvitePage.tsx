@@ -8,6 +8,9 @@ import { useMe, useSession } from '../lib/hooks';
 import { currentYm } from '../lib/months';
 import { supabase } from '../lib/supabase';
 import { Logo } from '../components/Logo';
+import { ResendButton } from '../components/ResendButton';
+import { inviteRedirect, PENDING_INVITE_KEY } from '../lib/authLinks';
+import { useCaptcha } from '../lib/captcha';
 
 /**
  * `/convite#<token>`: o token vai depois do `#`, que o navegador não manda ao servidor
@@ -88,6 +91,10 @@ function AcceptForm({
   const [error, setError] = useState<string | null>(null);
   // O signUp muda a sessão no meio do envio; guarda como era ao abrir o formulário.
   const [wasLoggedIn, setWasLoggedIn] = useState(loggedIn);
+  // Conta criada, esperando a confirmação do e-mail.
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const redirectTo = inviteRedirect(window.location.origin, token);
+  const captcha = useCaptcha();
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -101,7 +108,12 @@ function AcceptForm({
     onSending(true);
     try {
       if (!wasLoggedIn) {
-        const { data, error: err } = await supabase.auth.signUp({ email: email.trim().toLowerCase(), password });
+        const { data, error: err } = await supabase.auth.signUp({
+          email: email.trim().toLowerCase(),
+          password,
+          options: { emailRedirectTo: redirectTo, captchaToken: captcha.token ?? undefined },
+        });
+        captcha.reset();
         if (err) {
           const msg = authErrorMessage(err);
           return setError(
@@ -110,10 +122,15 @@ function AcceptForm({
               : msg,
           );
         }
-        if (!data.session) return setError('Confira seu e-mail para confirmar a conta e abra este link de novo.');
+        if (!data.session) {
+          // Se a confirmação abrir neste aparelho e o Supabase perder o `#`, a tela de confirmar acha o convite aqui.
+          localStorage.setItem(PENDING_INVITE_KEY, token);
+          return setSentTo(email.trim().toLowerCase());
+        }
         setWasLoggedIn(true); // se o aceite falhar, tentar de novo não cria a conta outra vez
       }
       await api('/invites/accept', { method: 'POST', body: { token, name: name.trim(), color } });
+      localStorage.removeItem(PENDING_INVITE_KEY);
       await qc.invalidateQueries({ queryKey: ['me'] });
       navigate(`/m/${currentYm()}`, { replace: true });
     } catch (err) {
@@ -124,7 +141,32 @@ function AcceptForm({
     }
   };
 
+  // O captcha fica fora dos dois cartões: trocar de cartão não pode desmontar o widget.
+  const widget = !loggedIn && captcha.widget;
+  if (sentTo) {
+    return (
+      <>
+      <div className="card">
+        <div className="form">
+          <h2 style={{ margin: 0 }}>Confira seu e-mail</h2>
+          <p>
+            Se <b>{sentTo}</b> ainda não tiver conta no CaJu, mandamos um link para confirmar. Abra-o, de preferência neste
+            aparelho, e você volta aqui para aceitar o convite.
+          </p>
+          <p className="hint">
+            O link vale por 1 hora. Não chegou? Confira o spam. Já tem conta? <Link to="/login">Entre com ela</Link> e abra este
+            convite de novo.
+          </p>
+          <ResendButton email={sentTo} redirectTo={redirectTo} captcha={captcha} />
+        </div>
+      </div>
+      {widget}
+      </>
+    );
+  }
+
   return (
+    <>
     <div className="card">
       <form className="form" onSubmit={submit}>
         {wasLoggedIn ? (
@@ -154,10 +196,12 @@ function AcceptForm({
           <ColorPicker label="Sua cor" value={color} taken={info.takenColor ? [info.takenColor] : []} onChange={setColor} />
         </div>
         {error && <div className="banner error" role="alert" style={{ margin: 0 }}><span>{error}</span></div>}
-        <button type="submit" className="pill blue big-btn" disabled={busy}>
+        <button type="submit" className="pill blue big-btn" disabled={busy || (!wasLoggedIn && !captcha.ready)}>
           {busy ? 'Entrando…' : wasLoggedIn ? 'Aceitar convite' : 'Criar conta e entrar'}
         </button>
       </form>
     </div>
+    {widget}
+    </>
   );
 }

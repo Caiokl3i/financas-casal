@@ -22,6 +22,7 @@ import {
 } from './dto';
 import { ListsService } from './lists.service';
 import { parseOffset, parseStatus } from './common/lists';
+import { deleteAccount, exportSpace } from './account.service';
 
 @Controller()
 export class AppController {
@@ -64,6 +65,22 @@ export class AppController {
         ? { id: space.id, kind: space.kind, startsOn: first.starts_on, canInvite: space.created_by === user.id }
         : null,
     );
+  }
+
+  /** "Baixar meus dados": tudo do espaço de quem está logado, em JSON. */
+  @NoSpace()
+  @Get('me/export')
+  exportMe(@Current() { sb, user }: Ctx) {
+    return exportSpace(sb, user);
+  }
+
+  /** Exclui a conta de quem está logado (e o espaço, se ninguém mais tiver login nele). */
+  @NoSpace()
+  @Delete('me')
+  @HttpCode(204)
+  async deleteMe(@Current() { sb, token }: Ctx) {
+    await deleteAccount(sb);
+    forgetToken(token);
   }
 
   /** Monta o espaço (sozinho ou casal) de quem acabou de criar a conta. */

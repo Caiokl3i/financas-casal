@@ -60,3 +60,11 @@ const solo: typeof couple = {
 export function copy(kind: SpaceKind) {
   return kind === 'solo' ? solo : couple;
 }
+
+/** Aviso antes de excluir a conta (Ajustes → Conta). */
+export function deleteAccountWarning(kind: SpaceKind, partnerHasAccount: boolean): string {
+  if (kind === 'couple' && partnerHasAccount) {
+    return 'Isso apaga sua conta. O espaço continua com a outra pessoa, e sua coluna fica sem login. Não dá para desfazer.';
+  }
+  return 'Isso apaga sua conta e todos os dados do espaço: meses, listas e conquistas. Não dá para desfazer.';
+}

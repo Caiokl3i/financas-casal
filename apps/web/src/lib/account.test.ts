@@ -34,3 +34,26 @@ describe('validateSetup', () => {
     expect(validateSetup({ ...base, myName: 'a'.repeat(40) })).toBeNull();
   });
 });
+
+describe('authErrorMessage (etapa 5)', () => {
+  const casos: [string, string][] = [
+    ['email_not_confirmed', 'Confirme seu e-mail antes de entrar. Procure o link na sua caixa de entrada.'],
+    ['over_email_send_rate_limit', 'Muitos e-mails em pouco tempo. Espere alguns minutos e tente de novo.'],
+    ['captcha_failed', 'Não deu para confirmar que você não é um robô. Tente de novo.'],
+    ['same_password', 'A senha nova precisa ser diferente da atual.'],
+    ['email_address_invalid', 'Este e-mail não parece válido.'],
+    ['otp_expired', 'Este link já foi usado ou venceu.'],
+    ['email_exists', 'Este e-mail já está em uso em outra conta.'],
+  ];
+  for (const [code, msg] of casos) {
+    it(code, () => {
+      expect(authErrorMessage({ message: 'in english', code })).toBe(msg);
+    });
+  }
+});
+
+describe('authErrorMessage sem internet', () => {
+  it('Failed to fetch vira mensagem em português', () => {
+    expect(authErrorMessage({ message: 'Failed to fetch' })).toBe('Sem conexão com o servidor. Tente de novo.');
+  });
+});
